@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 
 /**
  * @property string $id
@@ -24,4 +25,13 @@ class WaitlistEntry extends Model
         'email',
         'locale',
     ];
+
+    /**
+     * The link to leave the waitlist, to put in every mail sent to it.
+     * The signature leaves the host out, which differs behind a proxy.
+     */
+    public function leaveUrl(): string
+    {
+        return url(URL::signedRoute('waitlist.leave', ['entry' => $this->id], absolute: false));
+    }
 }

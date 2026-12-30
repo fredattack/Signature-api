@@ -62,6 +62,15 @@ class JoinWaitlistTest extends TestCase
         $this->postJson('/api/v1/waitlist', ['email' => 'fan10@example.com'])->assertStatus(429);
     }
 
+    public function test_calls_made_by_the_app_do_not_use_up_the_limit(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/v1/auth/refresh');
+        }
+
+        $this->postJson('/api/v1/waitlist', ['email' => 'fan@example.com'])->assertStatus(202);
+    }
+
     public function test_the_landing_page_may_call_it_from_another_domain(): void
     {
         $this->withHeaders(['Origin' => 'https://example.com', 'Access-Control-Request-Method' => 'POST'])

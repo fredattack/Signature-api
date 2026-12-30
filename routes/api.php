@@ -38,7 +38,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Waitlist, called by the landing page
-    Route::post('/waitlist', [WaitlistController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/waitlist', [WaitlistController::class, 'store'])->middleware('throttle:10,1,waitlist');
 
     // Protected Routes (require JWT authentication)
     Route::middleware(['auth.jwt', 'throttle:api'])->group(function () {

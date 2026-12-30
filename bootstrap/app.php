@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(append: [SetLocale::class]);
+        // Signed links, that mail programs may also call by themselves
+        $middleware->validateCsrfTokens(except: ['waitlist/*/leave']);
         $middleware->alias([
             'auth.jwt' => JwtAuthMiddleware::class,
         ]);
