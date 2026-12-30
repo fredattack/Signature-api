@@ -23,8 +23,6 @@ class OauthGoogleRequest extends FormRequest
     {
         return [
             'identity_token' => ['required', 'string'],
-            'email' => ['nullable', 'email'],
-            'name' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -37,8 +35,6 @@ class OauthGoogleRequest extends FormRequest
     {
         return [
             'identity_token.required' => 'Google identity token is required.',
-            'email.email' => 'Please provide a valid email address.',
-            'name.max' => 'Name must not exceed 255 characters.',
         ];
     }
 }

@@ -29,23 +29,10 @@ class RegisterUserAction
             'last_name' => $data['last_name'] ?? null,
             'is_premium' => false,
             'mfa_enabled' => false,
-            'locale' => 'en',
+            'locale' => app()->getLocale(),
             'timezone' => 'UTC',
         ]);
 
-        $accessToken = $this->jwtService->generateAccessToken($user);
-
-        $refreshTokenData = $this->jwtService->generateRefreshToken(
-            $user,
-            request()->ip(),
-            request()->userAgent()
-        );
-
-        return [
-            'user' => $user,
-            'access_token' => $accessToken,
-            'refresh_token' => $refreshTokenData['token'],
-            'expires_in' => (int) config('jwt.access_token_ttl', 900),
-        ];
+        return $this->jwtService->openSession($user);
     }
 }

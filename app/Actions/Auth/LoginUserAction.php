@@ -4,19 +4,21 @@ namespace App\Actions\Auth;
 
 use App\Models\User;
 use App\Services\JwtService;
+use App\Services\MfaService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class LoginUserAction
 {
     public function __construct(
-        private readonly JwtService $jwtService
+        private readonly JwtService $jwtService,
+        private readonly MfaService $mfa
     ) {}
 
     /**
      * Login user and return tokens
      *
-     * @param  array{email: string, password: string}  $data
+     * @param  array{email: string, password: string, mfa_code?: string|null}  $data
      * @return array{user: User, access_token: string, refresh_token: string, expires_in: int}
      *
      * @throws ValidationException
@@ -31,19 +33,12 @@ class LoginUserAction
             ]);
         }
 
-        $accessToken = $this->jwtService->generateAccessToken($user);
+        if ($user->mfa_enabled && ! $this->mfa->isValid($user, $data['mfa_code'] ?? null)) {
+            throw ValidationException::withMessages([
+                'mfa_code' => ['A valid MFA code is required.'],
+            ]);
+        }
 
-        $refreshTokenData = $this->jwtService->generateRefreshToken(
-            $user,
-            request()->ip(),
-            request()->userAgent()
-        );
-
-        return [
-            'user' => $user,
-            'access_token' => $accessToken,
-            'refresh_token' => $refreshTokenData['token'],
-            'expires_in' => (int) config('jwt.access_token_ttl', 900),
-        ];
+        return $this->jwtService->openSession($user);
     }
 }

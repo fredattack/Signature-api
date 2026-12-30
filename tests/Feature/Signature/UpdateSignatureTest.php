@@ -18,7 +18,7 @@ class UpdateSignatureTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Storage::fake('public');
+        Storage::fake('local');
     }
 
     public function test_user_can_update_signature_name(): void
@@ -45,7 +45,6 @@ class UpdateSignatureTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson("/api/v1/signatures/{$signature->id}", [
-                'user_id' => $user->id,
                 'name' => 'Updated Name',
             ]);
 
@@ -81,7 +80,6 @@ class UpdateSignatureTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson("/api/v1/signatures/{$signature->id}", [
-                'user_id' => $user->id,
                 'description' => 'New description',
             ]);
 
@@ -123,12 +121,10 @@ class UpdateSignatureTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson("/api/v1/signatures/{$signature->id}", [
-                'user_id' => $user2->id,
                 'name' => 'Hacked Name',
             ]);
 
-        $response->assertStatus(422)
-            ->assertJsonValidationErrors(['signature_id']);
+        $response->assertStatus(404);
     }
 
     public function test_user_cannot_update_signature_without_authentication(): void
@@ -151,7 +147,6 @@ class UpdateSignatureTest extends TestCase
         ]);
 
         $response = $this->postJson("/api/v1/signatures/{$signature->id}", [
-            'user_id' => $user->id,
             'name' => 'Updated Name',
         ]);
 

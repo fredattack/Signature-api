@@ -14,6 +14,14 @@ class ListWallpaperTemplatesRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        // A query string carries "true" and "false" as words
+        if ($this->has('is_premium')) {
+            $this->merge(['is_premium' => filter_var($this->input('is_premium'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? $this->input('is_premium')]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

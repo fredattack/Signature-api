@@ -4,7 +4,6 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class SignatureResource extends JsonResource
 {
@@ -20,15 +19,16 @@ class SignatureResource extends JsonResource
 
         return [
             'id' => $signature->id,
-            'user_id' => $signature->user_id,
+            'client_id' => $signature->client_id,
             'name' => $signature->name,
             'description' => $signature->description,
-            'image_url' => $signature->image_path ? Storage::disk('public')->url($signature->image_path) : null,
-            'image_path' => $signature->image_path,
+            'drawing' => $signature->drawing,
+            'has_photo' => $signature->photo_path !== null,
             'image_width' => $signature->image_width,
             'image_height' => $signature->image_height,
             'file_size' => $signature->file_size,
             'mime_type' => $signature->mime_type,
+            'capture_date' => $signature->capture_date?->toISOString(),
             'created_at' => $signature->created_at?->toISOString(),
             'updated_at' => $signature->updated_at?->toISOString(),
         ];

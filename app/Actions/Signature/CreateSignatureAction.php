@@ -3,78 +3,48 @@
 namespace App\Actions\Signature;
 
 use App\Models\Signature;
+use App\Services\SignatureFileService;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use Intervention\Image\ImageManager;
 
 class CreateSignatureAction
 {
-    /**
-     * Create a new signature with image processing
-     *
-     * @param  array{user_id: string, name: string, image: UploadedFile, description?: string}  $data
-     */
-    public function execute(array $data): Signature
-    {
-        // Process and store image
-        $imageData = $this->processAndStoreImage($data['image']);
-
-        // Create signature record
-        $signature = Signature::create([
-            'id' => Str::uuid(),
-            'user_id' => $data['user_id'],
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
-            'image_path' => $imageData['path'],
-            'image_width' => $imageData['width'],
-            'image_height' => $imageData['height'],
-            'file_size' => $imageData['size'],
-            'mime_type' => $imageData['mime_type'],
-        ]);
-
-        return $signature;
-    }
+    public function __construct(
+        private readonly SignatureFileService $files
+    ) {}
 
     /**
-     * Process and store signature image
+     * Save a signature of the phone
      *
-     * @return array{path: string, width: int, height: int, size: int, mime_type: string}
+     * Sending the same client_id again replaces the first copy, so that a
+     * phone can retry after a lost connection.
+     *
+     * @param  array{client_id?: string, name?: string|null, description?: string|null, drawing?: string|null, capture_date?: string|null, image: UploadedFile, photo?: UploadedFile|null}  $data
      */
-    private function processAndStoreImage(UploadedFile $file): array
+    public function execute(string $userId, array $data): Signature
     {
-        // Create image manager
-        $manager = ImageManager::gd();
+        $clientId = $data['client_id'] ?? null;
+        $signature = $clientId
+            ? Signature::withTrashed()->firstOrNew(['user_id' => $userId, 'client_id' => $clientId])
+            : new Signature(['user_id' => $userId]);
 
-        // Load and process image
-        $image = $manager->read($file->getRealPath());
-
-        // Resize if too large (max 2000px on longest side)
-        $maxSize = 2000;
-        if ($image->width() > $maxSize || $image->height() > $maxSize) {
-            $image->scale(width: $maxSize, height: $maxSize);
+        // Deleted on another phone: a late copy must not bring it back
+        if ($signature->trashed()) {
+            return $signature;
         }
 
-        // Remove background (make transparent)
-        // This is a simplified version - in production you'd use more sophisticated background removal
-        $image->trim();
+        $replaced = clone $signature;
 
-        // Generate unique filename
-        $filename = Str::uuid().'.png';
-        $path = 'signatures/'.$filename;
+        $signature->fill([
+            ...$this->files->storeImage($data['image'], $userId),
+            'photo_path' => isset($data['photo']) ? $this->files->store($data['photo'], $userId) : null,
+            'name' => $data['name'] ?? null,
+            'description' => $data['description'] ?? null,
+            'drawing' => isset($data['drawing']) ? json_decode($data['drawing'], true) : null,
+            'capture_date' => $data['capture_date'] ?? now(),
+        ])->save();
 
-        // Convert to PNG for transparency support
-        $encodedImage = $image->toPng();
+        $this->files->deleteFiles($replaced);
 
-        // Store image
-        Storage::disk('public')->put($path, (string) $encodedImage);
-
-        return [
-            'path' => $path,
-            'width' => $image->width(),
-            'height' => $image->height(),
-            'size' => Storage::disk('public')->size($path),
-            'mime_type' => 'image/png',
-        ];
+        return $signature;
     }
 }

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property string $id
  * @property string $user_id
+ * @property string|null $client_id
  * @property string|null $name
  * @property string|null $description
  * @property string|null $celebrity_name
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $image_data
  * @property string|null $image_url
  * @property string|null $image_path
+ * @property string|null $photo_path
+ * @property array<string, mixed>|null $drawing
  * @property int|null $image_width
  * @property int|null $image_height
  * @property int|null $file_size
@@ -39,6 +42,7 @@ class Signature extends Model
      */
     protected $fillable = [
         'user_id',
+        'client_id',
         'name',
         'description',
         'celebrity_name',
@@ -46,6 +50,8 @@ class Signature extends Model
         'image_data',
         'image_url',
         'image_path',
+        'photo_path',
+        'drawing',
         'image_width',
         'image_height',
         'file_size',
@@ -63,6 +69,7 @@ class Signature extends Model
         return [
             'capture_date' => 'datetime',
             'device_info' => 'array',
+            'drawing' => 'array',
         ];
     }
 

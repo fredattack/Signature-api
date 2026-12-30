@@ -69,11 +69,11 @@ class GenerateWallpaperAction
         $wallpaper->fill($bgColor);
 
         // Load signature image
-        $signaturePath = $signature->image_path ? Storage::disk('public')->path($signature->image_path) : '';
-        if (! $signaturePath) {
+        $signatureFile = $signature->image_path ? Storage::get($signature->image_path) : null;
+        if (! $signatureFile) {
             throw new \Exception('Signature image path is missing');
         }
-        $signatureImage = $manager->read($signaturePath);
+        $signatureImage = $manager->read($signatureFile);
 
         // Calculate signature position and size based on template config
         /** @var string $signaturePosition */

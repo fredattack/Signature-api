@@ -22,7 +22,7 @@ class DisableMfaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'uuid', 'exists:users,id'],
+            'code' => ['required', 'string', 'size:6'],
         ];
     }
 
@@ -34,9 +34,6 @@ class DisableMfaRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.required' => 'User ID is required.',
-            'user_id.uuid' => 'User ID must be a valid UUID.',
-            'user_id.exists' => 'User not found.',
         ];
     }
 }

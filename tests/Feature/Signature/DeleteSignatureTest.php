@@ -18,7 +18,7 @@ class DeleteSignatureTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Storage::fake('public');
+        Storage::fake('local');
     }
 
     public function test_user_can_delete_signature(): void
@@ -45,7 +45,6 @@ class DeleteSignatureTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->deleteJson("/api/v1/signatures/{$signature->id}", [
-                'user_id' => $user->id,
             ]);
 
         $response->assertStatus(200)
@@ -89,11 +88,9 @@ class DeleteSignatureTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->deleteJson("/api/v1/signatures/{$signature->id}", [
-                'user_id' => $user2->id,
             ]);
 
-        $response->assertStatus(422)
-            ->assertJsonValidationErrors(['signature_id']);
+        $response->assertStatus(404);
 
         // Signature should still exist
         $this->assertDatabaseHas('signatures', [
@@ -121,7 +118,6 @@ class DeleteSignatureTest extends TestCase
         ]);
 
         $response = $this->deleteJson("/api/v1/signatures/{$signature->id}", [
-            'user_id' => $user->id,
         ]);
 
         $response->assertStatus(401);
@@ -142,10 +138,8 @@ class DeleteSignatureTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->deleteJson("/api/v1/signatures/{$fakeId}", [
-                'user_id' => $user->id,
             ]);
 
-        $response->assertStatus(422)
-            ->assertJsonValidationErrors(['signature_id']);
+        $response->assertStatus(404);
     }
 }

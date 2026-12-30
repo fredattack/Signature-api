@@ -7,6 +7,7 @@ use App\Services\JwtService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use OTPHP\TOTP;
 use Tests\TestCase;
 
 class DisableMfaTest extends TestCase
@@ -20,15 +21,15 @@ class DisableMfaTest extends TestCase
             'email' => 'test@example.com',
             'password_hash' => Hash::make('Password123!'),
             'mfa_enabled' => true,
-            'mfa_secret' => 'test-secret',
+            'mfa_secret' => 'JBSWY3DPEHPK3PXP',
         ]);
 
         $jwtService = app(JwtService::class);
-        $accessTokenData = $jwtService->generateAccessToken($user);
+        $accessToken = $jwtService->generateAccessToken($user);
 
-        $response = $this->withHeader('Authorization', 'Bearer '.$accessTokenData['token'])
+        $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson('/api/v1/auth/mfa/disable', [
-                'user_id' => $user->id,
+                'code' => TOTP::createFromSecret('JBSWY3DPEHPK3PXP')->now(),
             ]);
 
         $response->assertStatus(200)
@@ -52,11 +53,11 @@ class DisableMfaTest extends TestCase
         ]);
 
         $jwtService = app(JwtService::class);
-        $accessTokenData = $jwtService->generateAccessToken($user);
+        $accessToken = $jwtService->generateAccessToken($user);
 
-        $response = $this->withHeader('Authorization', 'Bearer '.$accessTokenData['token'])
+        $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson('/api/v1/auth/mfa/disable', [
-                'user_id' => $user->id,
+                'code' => TOTP::createFromSecret('JBSWY3DPEHPK3PXP')->now(),
             ]);
 
         $response->assertStatus(422)
@@ -70,13 +71,25 @@ class DisableMfaTest extends TestCase
             'email' => 'test@example.com',
             'password_hash' => Hash::make('Password123!'),
             'mfa_enabled' => true,
-            'mfa_secret' => 'test-secret',
+            'mfa_secret' => 'JBSWY3DPEHPK3PXP',
         ]);
 
         $response = $this->postJson('/api/v1/auth/mfa/disable', [
-            'user_id' => $user->id,
+            'code' => TOTP::createFromSecret('JBSWY3DPEHPK3PXP')->now(),
         ]);
 
         $response->assertStatus(401);
+    }
+
+    public function test_user_cannot_disable_mfa_with_a_wrong_code(): void
+    {
+        $user = User::factory()->create(['mfa_enabled' => true, 'mfa_secret' => 'JBSWY3DPEHPK3PXP']);
+
+        $this->withToken(app(JwtService::class)->generateAccessToken($user))
+            ->postJson('/api/v1/auth/mfa/disable', ['code' => 'abcdef'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['code']);
+
+        $this->assertTrue($user->refresh()->mfa_enabled);
     }
 }

@@ -3,25 +3,34 @@
 namespace App\Actions\Auth;
 
 use App\Models\User;
+use App\Services\MfaService;
 use Illuminate\Validation\ValidationException;
 
 class DisableMfaAction
 {
+    public function __construct(
+        private readonly MfaService $mfa
+    ) {}
+
     /**
      * Disable MFA for user
      *
-     * @param  array{user_id: string}  $data
+     * @param  array{code: string}  $data
      * @return array{message: string}
      *
      * @throws ValidationException
      */
-    public function execute(array $data): array
+    public function execute(User $user, array $data): array
     {
-        $user = User::findOrFail($data['user_id']);
-
         if (! $user->mfa_enabled) {
             throw ValidationException::withMessages([
                 'mfa' => ['MFA is not enabled for this user.'],
+            ]);
+        }
+
+        if (! $this->mfa->isValid($user, $data['code'])) {
+            throw ValidationException::withMessages([
+                'code' => ['Invalid MFA code.'],
             ]);
         }
 

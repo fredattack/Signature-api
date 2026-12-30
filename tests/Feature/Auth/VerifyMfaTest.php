@@ -31,11 +31,10 @@ class VerifyMfaTest extends TestCase
         $validCode = $totp->now();
 
         $jwtService = app(JwtService::class);
-        $accessTokenData = $jwtService->generateAccessToken($user);
+        $accessToken = $jwtService->generateAccessToken($user);
 
-        $response = $this->withHeader('Authorization', 'Bearer '.$accessTokenData['token'])
+        $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson('/api/v1/auth/mfa/verify', [
-                'user_id' => $user->id,
                 'code' => $validCode,
             ]);
 
@@ -63,11 +62,10 @@ class VerifyMfaTest extends TestCase
         $user->update(['mfa_secret' => $secret]);
 
         $jwtService = app(JwtService::class);
-        $accessTokenData = $jwtService->generateAccessToken($user);
+        $accessToken = $jwtService->generateAccessToken($user);
 
-        $response = $this->withHeader('Authorization', 'Bearer '.$accessTokenData['token'])
+        $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson('/api/v1/auth/mfa/verify', [
-                'user_id' => $user->id,
                 'code' => '000000', // Invalid code
             ]);
 
@@ -88,11 +86,10 @@ class VerifyMfaTest extends TestCase
         ]);
 
         $jwtService = app(JwtService::class);
-        $accessTokenData = $jwtService->generateAccessToken($user);
+        $accessToken = $jwtService->generateAccessToken($user);
 
-        $response = $this->withHeader('Authorization', 'Bearer '.$accessTokenData['token'])
+        $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson('/api/v1/auth/mfa/verify', [
-                'user_id' => $user->id,
                 'code' => '123456',
             ]);
 
@@ -110,7 +107,6 @@ class VerifyMfaTest extends TestCase
         ]);
 
         $response = $this->postJson('/api/v1/auth/mfa/verify', [
-            'user_id' => $user->id,
             'code' => '123456',
         ]);
 

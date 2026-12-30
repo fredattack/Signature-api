@@ -22,7 +22,6 @@ class ListSignaturesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'uuid', 'exists:users,id'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
             'search' => ['nullable', 'string', 'max:255'],
         ];
@@ -36,9 +35,6 @@ class ListSignaturesRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.required' => 'User ID is required.',
-            'user_id.uuid' => 'User ID must be a valid UUID.',
-            'user_id.exists' => 'User not found.',
             'per_page.integer' => 'Per page must be an integer.',
             'per_page.min' => 'Per page must be at least 1.',
             'per_page.max' => 'Per page must not exceed 100.',

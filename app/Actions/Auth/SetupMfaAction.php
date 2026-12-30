@@ -4,6 +4,7 @@ namespace App\Actions\Auth;
 
 use App\Models\User;
 use chillerlan\QRCode\QRCode;
+use Illuminate\Validation\ValidationException;
 use OTPHP\TOTP;
 
 class SetupMfaAction
@@ -11,12 +12,17 @@ class SetupMfaAction
     /**
      * Setup MFA for user (generate secret and QR code)
      *
-     * @param  array{user_id: string}  $data
      * @return array{secret: string, qr_code: string}
      */
-    public function execute(array $data): array
+    public function execute(User $user): array
     {
-        $user = User::findOrFail($data['user_id']);
+
+        // A new secret would lock out the authenticator already in use
+        if ($user->mfa_enabled) {
+            throw ValidationException::withMessages([
+                'mfa' => ['MFA is already enabled for this user.'],
+            ]);
+        }
 
         // Generate TOTP secret
         $totp = TOTP::generate();

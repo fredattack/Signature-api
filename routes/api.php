@@ -17,11 +17,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     // Public Auth Routes (with rate limiting)
-    Route::prefix('auth')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('auth')->middleware('throttle:auth')->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login']);
-        Route::post('/refresh', [AuthController::class, 'refresh']);
-        Route::post('/logout', [AuthController::class, 'logout']);
 
         // Password Reset
         Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
@@ -32,8 +30,18 @@ Route::prefix('v1')->group(function () {
         Route::post('/oauth/google', [AuthController::class, 'oauthGoogle']);
     });
 
+    // Session upkeep, called by the app itself
+    Route::prefix('auth')->middleware('throttle:60,1')->group(function () {
+        Route::post('/refresh', [AuthController::class, 'refresh']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+    });
+
     // Protected Routes (require JWT authentication)
-    Route::middleware(['auth.jwt', 'throttle:60,1'])->group(function () {
+    Route::middleware(['auth.jwt', 'throttle:api'])->group(function () {
+        // Account
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::delete('/me', [AuthController::class, 'deleteAccount'])->middleware('throttle:auth');
+
         // MFA Management
         Route::prefix('auth/mfa')->group(function () {
             Route::post('/setup', [AuthController::class, 'setupMfa']);
@@ -67,6 +75,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/', [SignatureController::class, 'index']);
             Route::post('/', [SignatureController::class, 'store']);
             Route::get('/{id}', [SignatureController::class, 'show']);
+            Route::get('/{id}/{file}', [SignatureController::class, 'file'])->whereIn('file', ['image', 'photo']);
             Route::post('/{id}', [SignatureController::class, 'update']); // POST for file upload support
             Route::delete('/{id}', [SignatureController::class, 'destroy']);
         });

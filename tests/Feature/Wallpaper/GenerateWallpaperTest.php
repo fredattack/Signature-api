@@ -20,6 +20,7 @@ class GenerateWallpaperTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        Storage::fake('local');
     }
 
     public function test_user_can_generate_wallpaper(): void
@@ -59,6 +60,8 @@ class GenerateWallpaperTest extends TestCase
                 'signature_scale' => 0.3,
                 'padding' => 50,
             ],
+            'preview_url' => 'https://example.com/preview.png',
+            'category' => 'test',
         ]);
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
@@ -68,7 +71,7 @@ class GenerateWallpaperTest extends TestCase
                 'resolution' => '1920x1080',
             ]);
 
-        $response->assertStatus(200)
+        $response->assertStatus(201)
             ->assertJsonStructure([
                 'data' => [
                     'id',
@@ -95,6 +98,19 @@ class GenerateWallpaperTest extends TestCase
             ]);
     }
 
+    public function test_user_cannot_use_the_signature_of_someone_else(): void
+    {
+        $signature = Signature::create([
+            'user_id' => User::factory()->create()->id,
+            'name' => 'Not mine',
+        ]);
+
+        $this->withToken(app(JwtService::class)->generateAccessToken(User::factory()->create()))
+            ->postJson('/api/v1/wallpapers', ['signature_id' => $signature->id])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['signature_id']);
+    }
+
     public function test_generate_wallpaper_requires_valid_signature(): void
     {
         $user = User::create([
@@ -111,6 +127,8 @@ class GenerateWallpaperTest extends TestCase
             'name' => 'Test Template',
             'is_active' => true,
             'config' => [],
+            'preview_url' => 'https://example.com/preview.png',
+            'category' => 'test',
         ]);
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
@@ -167,6 +185,6 @@ class GenerateWallpaperTest extends TestCase
         $imageData = ob_get_clean();
         imagedestroy($image);
 
-        Storage::disk('public')->put($path, $imageData);
+        Storage::disk('local')->put($path, $imageData);
     }
 }

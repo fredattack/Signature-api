@@ -80,6 +80,8 @@ class GetWallpaperTemplateTest extends TestCase
             'name' => 'Inactive Template',
             'is_active' => false,
             'config' => [],
+            'preview_url' => 'https://example.com/preview.png',
+            'category' => 'test',
         ]);
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)

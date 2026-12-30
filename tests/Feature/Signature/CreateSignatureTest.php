@@ -18,7 +18,7 @@ class CreateSignatureTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Storage::fake('public');
+        Storage::fake('local');
     }
 
     public function test_user_can_create_signature(): void
@@ -36,21 +36,20 @@ class CreateSignatureTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson('/api/v1/signatures', [
-                'user_id' => $user->id,
                 'name' => 'My Signature',
                 'description' => 'Test signature',
                 'image' => $file,
             ]);
 
-        $response->assertStatus(200)
+        $response->assertStatus(201)
             ->assertJsonStructure([
                 'data' => [
                     'id',
-                    'user_id',
                     'name',
                     'description',
-                    'image_url',
-                    'image_path',
+                    'client_id',
+                    'drawing',
+                    'has_photo',
                     'image_width',
                     'image_height',
                     'file_size',
@@ -72,35 +71,11 @@ class CreateSignatureTest extends TestCase
         $file = UploadedFile::fake()->image('signature.png');
 
         $response = $this->postJson('/api/v1/signatures', [
-            'user_id' => Str::uuid(),
             'name' => 'My Signature',
             'image' => $file,
         ]);
 
         $response->assertStatus(401);
-    }
-
-    public function test_user_cannot_create_signature_without_name(): void
-    {
-        $user = User::create([
-            'id' => Str::uuid(),
-            'email' => 'test@example.com',
-            'password_hash' => Hash::make('Password123!'),
-        ]);
-
-        $jwtService = app(JwtService::class);
-        $accessToken = $jwtService->generateAccessToken($user);
-
-        $file = UploadedFile::fake()->image('signature.png');
-
-        $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
-            ->postJson('/api/v1/signatures', [
-                'user_id' => $user->id,
-                'image' => $file,
-            ]);
-
-        $response->assertStatus(422)
-            ->assertJsonValidationErrors(['name']);
     }
 
     public function test_user_cannot_create_signature_without_image(): void
@@ -116,7 +91,6 @@ class CreateSignatureTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson('/api/v1/signatures', [
-                'user_id' => $user->id,
                 'name' => 'My Signature',
             ]);
 
@@ -139,7 +113,6 @@ class CreateSignatureTest extends TestCase
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson('/api/v1/signatures', [
-                'user_id' => $user->id,
                 'name' => 'My Signature',
                 'image' => $file,
             ]);

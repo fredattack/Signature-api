@@ -18,7 +18,7 @@ class ListSignaturesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Storage::fake('public');
+        Storage::fake('local');
     }
 
     public function test_user_can_list_their_signatures(): void
@@ -47,7 +47,7 @@ class ListSignaturesTest extends TestCase
         $accessToken = $jwtService->generateAccessToken($user);
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
-            ->getJson('/api/v1/signatures?user_id='.$user->id);
+            ->getJson('/api/v1/signatures');
 
         $response->assertStatus(200)
             ->assertJsonCount(3, 'data')
@@ -55,11 +55,9 @@ class ListSignaturesTest extends TestCase
                 'data' => [
                     '*' => [
                         'id',
-                        'user_id',
                         'name',
                         'description',
-                        'image_url',
-                        'image_path',
+                        'client_id',
                         'image_width',
                         'image_height',
                         'file_size',
@@ -114,13 +112,13 @@ class ListSignaturesTest extends TestCase
         $accessToken = $jwtService->generateAccessToken($user1);
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
-            ->getJson('/api/v1/signatures?user_id='.$user1->id);
+            ->getJson('/api/v1/signatures');
 
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data');
 
         $responseData = $response->json('data');
-        $this->assertEquals($user1->id, $responseData[0]['user_id']);
+        $this->assertEquals('User 1 Signature', $responseData[0]['name']);
     }
 
     public function test_user_can_search_signatures(): void
@@ -157,7 +155,7 @@ class ListSignaturesTest extends TestCase
         $accessToken = $jwtService->generateAccessToken($user);
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
-            ->getJson('/api/v1/signatures?user_id='.$user->id.'&search=Personal');
+            ->getJson('/api/v1/signatures?search=Personal');
 
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data');
@@ -174,7 +172,7 @@ class ListSignaturesTest extends TestCase
             'password_hash' => Hash::make('Password123!'),
         ]);
 
-        $response = $this->getJson('/api/v1/signatures?user_id='.$user->id);
+        $response = $this->getJson('/api/v1/signatures');
 
         $response->assertStatus(401);
     }
@@ -205,7 +203,7 @@ class ListSignaturesTest extends TestCase
         $accessToken = $jwtService->generateAccessToken($user);
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
-            ->getJson('/api/v1/signatures?user_id='.$user->id.'&per_page=10');
+            ->getJson('/api/v1/signatures?per_page=10');
 
         $response->assertStatus(200)
             ->assertJsonCount(10, 'data');

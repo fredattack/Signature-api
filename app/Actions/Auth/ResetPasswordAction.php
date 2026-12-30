@@ -3,65 +3,51 @@
 namespace App\Actions\Auth;
 
 use App\Models\User;
+use App\Services\JwtService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class ResetPasswordAction
 {
+    private const VALID_MINUTES = 60;
+
+    public function __construct(
+        private readonly JwtService $jwtService
+    ) {}
+
     /**
-     * Reset user password with token
+     * Reset the password with the code received by email
      *
-     * @param  array{email: string, token: string, password: string}  $data
+     * @param  array{token: string, email: string, password: string}  $data
      * @return array{message: string}
      *
      * @throws ValidationException
      */
     public function execute(array $data): array
     {
-        // Find reset token
-        /** @var object{email: string, token: string, created_at: string}|null $resetRecord */
-        $resetRecord = DB::table('password_reset_tokens')
-            ->where('email', $data['email'])
-            ->first();
-
-        if (! $resetRecord) {
-            throw ValidationException::withMessages([
-                'email' => ['No password reset request found for this email.'],
-            ]);
-        }
-
-        // Verify token
-        if (! Hash::check($data['token'], $resetRecord->token)) {
-            throw ValidationException::withMessages([
-                'token' => ['Invalid password reset token.'],
-            ]);
-        }
-
-        // Check if token is expired (valid for 1 hour)
-        if (now()->diffInMinutes($resetRecord->created_at) > 60) {
-            throw ValidationException::withMessages([
-                'token' => ['Password reset token has expired.'],
-            ]);
-        }
-
-        // Update user password
+        /** @var object{token: string, created_at: string}|null $request */
+        $request = DB::table('password_reset_tokens')->where('email', $data['email'])->first();
         $user = User::where('email', $data['email'])->first();
 
-        if (! $user) {
+        if (
+            ! $request
+            || ! $user
+            || Carbon::parse($request->created_at)->addMinutes(self::VALID_MINUTES)->isPast()
+            || ! Hash::check($data['token'], $request->token)
+        ) {
             throw ValidationException::withMessages([
-                'email' => ['User not found.'],
+                'token' => ['This code is invalid or has expired.'],
             ]);
         }
 
-        $user->update([
-            'password_hash' => Hash::make($data['password']),
-        ]);
-
-        // Delete used token
-        DB::table('password_reset_tokens')
-            ->where('email', $data['email'])
-            ->delete();
+        DB::transaction(function () use ($user, $data): void {
+            $user->update(['password_hash' => Hash::make($data['password'])]);
+            DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
+            // A stolen phone or password must not keep its access
+            $this->jwtService->revokeAllUserSessions($user);
+        });
 
         return [
             'message' => 'Password has been reset successfully.',

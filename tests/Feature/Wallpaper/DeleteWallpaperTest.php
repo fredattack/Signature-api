@@ -50,6 +50,8 @@ class DeleteWallpaperTest extends TestCase
             'name' => 'Template',
             'is_active' => true,
             'config' => [],
+            'preview_url' => 'https://example.com/preview.png',
+            'category' => 'test',
         ]);
 
         $wallpaper = Wallpaper::create([
@@ -111,6 +113,8 @@ class DeleteWallpaperTest extends TestCase
             'name' => 'Template',
             'is_active' => true,
             'config' => [],
+            'preview_url' => 'https://example.com/preview.png',
+            'category' => 'test',
         ]);
 
         $wallpaper = Wallpaper::create([

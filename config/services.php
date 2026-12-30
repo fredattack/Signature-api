@@ -35,4 +35,21 @@ return [
         ],
     ],
 
+    /*
+    | Sign in with Apple and Google stays closed until an app is declared:
+    | the comma-separated ids that the identity tokens must be meant for.
+    */
+
+    'apple' => [
+        'audiences' => array_filter(explode(',', (string) env('APPLE_CLIENT_IDS', ''))),
+        'issuers' => ['https://appleid.apple.com'],
+        'keys_url' => 'https://appleid.apple.com/auth/keys',
+    ],
+
+    'google' => [
+        'audiences' => array_filter(explode(',', (string) env('GOOGLE_CLIENT_IDS', ''))),
+        'issuers' => ['https://accounts.google.com', 'accounts.google.com'],
+        'keys_url' => 'https://www.googleapis.com/oauth2/v3/certs',
+    ],
+
 ];

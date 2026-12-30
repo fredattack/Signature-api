@@ -21,6 +21,7 @@ class ResetPasswordTest extends TestCase
             'password_hash' => Hash::make('OldPassword123!'),
         ]);
 
+        $user->sessions()->create(['refresh_token' => 'open', 'expires_at' => now()->addDay()]);
         $token = Str::random(64);
         DB::table('password_reset_tokens')->insert([
             'email' => $user->email,
@@ -43,6 +44,9 @@ class ResetPasswordTest extends TestCase
         // Verify password was updated
         $user->refresh();
         $this->assertTrue(Hash::check('NewPassword123!', $user->password_hash));
+
+        // Verify the other devices are signed out
+        $this->assertDatabaseEmpty('sessions');
 
         // Verify token was deleted
         $this->assertDatabaseMissing('password_reset_tokens', [

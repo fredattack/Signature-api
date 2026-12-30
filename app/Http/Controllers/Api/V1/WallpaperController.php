@@ -85,9 +85,10 @@ class WallpaperController extends Controller
 
             return new WallpaperResource($wallpaper->load(['signature', 'template']));
         } catch (\Exception $e) {
+            report($e);
+
             return response()->json([
                 'message' => 'Failed to generate wallpaper.',
-                'error' => $e->getMessage(),
             ], 500);
         }
     }

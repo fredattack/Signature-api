@@ -99,4 +99,19 @@ class JwtService
     {
         return Session::where('user_id', $user->id)->delete();
     }
+
+    /**
+     * Open a session for a user, on the device that makes the request
+     *
+     * @return array{user: User, access_token: string, refresh_token: string, expires_in: int}
+     */
+    public function openSession(User $user): array
+    {
+        return [
+            'user' => $user,
+            'access_token' => $this->generateAccessToken($user),
+            'refresh_token' => $this->generateRefreshToken($user, request()->ip(), request()->userAgent())['token'],
+            'expires_in' => (int) config('jwt.access_token_ttl', 900),
+        ];
+    }
 }

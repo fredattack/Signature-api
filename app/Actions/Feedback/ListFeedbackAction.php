@@ -2,9 +2,9 @@
 
 namespace App\Actions\Feedback;
 
+use App\Models\Feedback;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
 class ListFeedbackAction
 {
@@ -15,8 +15,7 @@ class ListFeedbackAction
      */
     public function execute(User $user, array $filters = []): LengthAwarePaginator
     {
-        $query = DB::table('feedback')
-            ->where('user_id', $user->id)
+        $query = Feedback::where('user_id', $user->id)
             ->orderBy('created_at', 'desc');
 
         // Filter by type

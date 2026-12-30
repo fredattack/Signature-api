@@ -52,7 +52,7 @@ class JwtAuthMiddleware
             ], 401);
         }
 
-        // Attach user to request
+        auth()->setUser($user);
         $request->setUserResolver(fn () => $user);
 
         return $next($request);

@@ -109,6 +109,7 @@ class ListWallpaperTemplatesTest extends TestCase
             'category' => 'minimal',
             'is_active' => true,
             'config' => [],
+            'preview_url' => 'https://example.com/preview.png',
         ]);
 
         WallpaperTemplate::create([
@@ -117,6 +118,7 @@ class ListWallpaperTemplatesTest extends TestCase
             'category' => 'artistic',
             'is_active' => true,
             'config' => [],
+            'preview_url' => 'https://example.com/preview.png',
         ]);
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
@@ -143,6 +145,8 @@ class ListWallpaperTemplatesTest extends TestCase
             'is_premium' => false,
             'is_active' => true,
             'config' => [],
+            'preview_url' => 'https://example.com/preview.png',
+            'category' => 'test',
         ]);
 
         WallpaperTemplate::create([
@@ -151,6 +155,8 @@ class ListWallpaperTemplatesTest extends TestCase
             'is_premium' => true,
             'is_active' => true,
             'config' => [],
+            'preview_url' => 'https://example.com/preview.png',
+            'category' => 'test',
         ]);
 
         $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)

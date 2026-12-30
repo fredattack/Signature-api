@@ -22,10 +22,10 @@ class UpdateSignatureRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'uuid', 'exists:users,id'],
             'name' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:10240'], // 10MB max
+            'drawing' => ['nullable', 'json', 'max:1000000'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png', 'max:20480'],
         ];
     }
 
@@ -37,14 +37,11 @@ class UpdateSignatureRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.required' => 'User ID is required.',
-            'user_id.uuid' => 'User ID must be a valid UUID.',
-            'user_id.exists' => 'User not found.',
             'name.max' => 'Signature name must not exceed 255 characters.',
             'description.max' => 'Description must not exceed 1000 characters.',
             'image.image' => 'File must be an image.',
-            'image.mimes' => 'Image must be a file of type: jpeg, png, jpg, gif.',
-            'image.max' => 'Image must not be larger than 10MB.',
+            'image.mimes' => 'Image must be a file of type: jpeg, png.',
+            'image.max' => 'Image must not be larger than 20MB.',
         ];
     }
 }

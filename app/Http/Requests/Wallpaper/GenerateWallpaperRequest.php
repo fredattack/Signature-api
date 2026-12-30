@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Wallpaper;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class GenerateWallpaperRequest extends FormRequest
 {
@@ -17,14 +18,14 @@ class GenerateWallpaperRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
-            'signature_id' => ['required', 'uuid', 'exists:signatures,id'],
+            'signature_id' => ['required', 'uuid', Rule::exists('signatures', 'id')->where('user_id', $this->user()?->id)->withoutTrashed()],
             'template_id' => ['required', 'uuid', 'exists:wallpaper_templates,id'],
-            'resolution' => ['nullable', 'string', 'regex:/^\d+x\d+$/'],
+            'resolution' => ['nullable', 'string', 'regex:/^[1-9]\d{2,3}x[1-9]\d{2,3}$/'],
         ];
     }
 

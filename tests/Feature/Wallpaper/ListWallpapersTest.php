@@ -60,6 +60,8 @@ class ListWallpapersTest extends TestCase
             'name' => 'Template',
             'is_active' => true,
             'config' => [],
+            'preview_url' => 'https://example.com/preview.png',
+            'category' => 'test',
         ]);
 
         // Create wallpaper for current user
@@ -147,6 +149,8 @@ class ListWallpapersTest extends TestCase
             'name' => 'Template',
             'is_active' => true,
             'config' => [],
+            'preview_url' => 'https://example.com/preview.png',
+            'category' => 'test',
         ]);
 
         Wallpaper::create([

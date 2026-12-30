@@ -11,15 +11,13 @@ class VerifyMfaAction
     /**
      * Verify MFA code and enable MFA for user
      *
-     * @param  array{user_id: string, code: string}  $data
+     * @param  array{code: string}  $data
      * @return array{message: string}
      *
      * @throws ValidationException
      */
-    public function execute(array $data): array
+    public function execute(User $user, array $data): array
     {
-        $user = User::findOrFail($data['user_id']);
-
         if (! $user->mfa_secret) {
             throw ValidationException::withMessages([
                 'mfa' => ['MFA is not set up for this user.'],

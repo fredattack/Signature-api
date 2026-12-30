@@ -22,11 +22,10 @@ class SetupMfaTest extends TestCase
         ]);
 
         $jwtService = app(JwtService::class);
-        $accessTokenData = $jwtService->generateAccessToken($user);
+        $accessToken = $jwtService->generateAccessToken($user);
 
-        $response = $this->withHeader('Authorization', 'Bearer '.$accessTokenData['token'])
+        $response = $this->withHeader('Authorization', 'Bearer '.$accessToken)
             ->postJson('/api/v1/auth/mfa/setup', [
-                'user_id' => $user->id,
             ]);
 
         $response->assertStatus(200)
@@ -52,29 +51,31 @@ class SetupMfaTest extends TestCase
         ]);
 
         $response = $this->postJson('/api/v1/auth/mfa/setup', [
-            'user_id' => $user->id,
         ]);
 
         $response->assertStatus(401);
     }
 
-    public function test_user_cannot_setup_mfa_for_nonexistent_user(): void
+    public function test_setup_always_concerns_the_authenticated_user(): void
     {
-        $user = User::create([
-            'id' => Str::uuid(),
-            'email' => 'test@example.com',
-            'password_hash' => Hash::make('Password123!'),
-        ]);
+        $user = User::factory()->create();
+        $other = User::factory()->create();
 
-        $jwtService = app(JwtService::class);
-        $accessTokenData = $jwtService->generateAccessToken($user);
+        $this->withToken(app(JwtService::class)->generateAccessToken($user))
+            ->postJson('/api/v1/auth/mfa/setup', ['user_id' => $other->id])
+            ->assertOk();
 
-        $response = $this->withHeader('Authorization', 'Bearer '.$accessTokenData['token'])
-            ->postJson('/api/v1/auth/mfa/setup', [
-                'user_id' => Str::uuid(),
-            ]);
+        $this->assertNotNull($user->refresh()->mfa_secret);
+        $this->assertNull($other->refresh()->mfa_secret);
+    }
 
-        $response->assertStatus(422)
-            ->assertJsonValidationErrors(['user_id']);
+    public function test_user_cannot_replace_the_secret_while_mfa_is_enabled(): void
+    {
+        $user = User::factory()->create(['mfa_enabled' => true, 'mfa_secret' => 'JBSWY3DPEHPK3PXP']);
+
+        $this->withToken(app(JwtService::class)->generateAccessToken($user))
+            ->postJson('/api/v1/auth/mfa/setup')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['mfa']);
     }
 }

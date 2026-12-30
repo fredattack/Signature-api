@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Auth\DeleteAccountAction;
 use App\Actions\Auth\DisableMfaAction;
 use App\Actions\Auth\ForgotPasswordAction;
 use App\Actions\Auth\LoginUserAction;
@@ -23,10 +24,12 @@ use App\Http\Requests\Auth\OauthGoogleRequest;
 use App\Http\Requests\Auth\RefreshTokenRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
-use App\Http\Requests\Auth\SetupMfaRequest;
 use App\Http\Requests\Auth\VerifyMfaRequest;
 use App\Http\Resources\AuthResource;
+use App\Http\Resources\UserResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
@@ -36,12 +39,12 @@ class AuthController extends Controller
     public function register(
         RegisterRequest $request,
         RegisterUserAction $action
-    ): AuthResource {
+    ): JsonResponse {
         /** @var array{email: string, password: string, first_name?: string, last_name?: string} $validated */
         $validated = $request->validated();
         $result = $action->execute($validated);
 
-        return new AuthResource($result);
+        return (new AuthResource($result))->response()->setStatusCode(201);
     }
 
     /**
@@ -51,7 +54,7 @@ class AuthController extends Controller
         LoginRequest $request,
         LoginUserAction $action
     ): AuthResource {
-        /** @var array{email: string, password: string} $validated */
+        /** @var array{email: string, password: string, mfa_code?: string|null} $validated */
         $validated = $request->validated();
         $result = $action->execute($validated);
 
@@ -120,12 +123,10 @@ class AuthController extends Controller
      * Setup MFA for user (generate secret and QR code)
      */
     public function setupMfa(
-        SetupMfaRequest $request,
+        Request $request,
         SetupMfaAction $action
     ): JsonResponse {
-        /** @var array{user_id: string} $validated */
-        $validated = $request->validated();
-        $result = $action->execute($validated);
+        $result = $action->execute($this->user($request));
 
         return response()->json([
             'data' => $result,
@@ -139,9 +140,9 @@ class AuthController extends Controller
         VerifyMfaRequest $request,
         VerifyMfaAction $action
     ): JsonResponse {
-        /** @var array{user_id: string, code: string} $validated */
+        /** @var array{code: string} $validated */
         $validated = $request->validated();
-        $result = $action->execute($validated);
+        $result = $action->execute($this->user($request), $validated);
 
         return response()->json($result);
     }
@@ -153,9 +154,9 @@ class AuthController extends Controller
         DisableMfaRequest $request,
         DisableMfaAction $action
     ): JsonResponse {
-        /** @var array{user_id: string} $validated */
+        /** @var array{code: string} $validated */
         $validated = $request->validated();
-        $result = $action->execute($validated);
+        $result = $action->execute($this->user($request), $validated);
 
         return response()->json($result);
     }
@@ -167,7 +168,7 @@ class AuthController extends Controller
         OauthAppleRequest $request,
         OauthAppleAction $action
     ): AuthResource {
-        /** @var array{identity_token: string, email?: string, name?: string} $validated */
+        /** @var array{identity_token: string} $validated */
         $validated = $request->validated();
         $result = $action->execute($validated);
 
@@ -181,10 +182,38 @@ class AuthController extends Controller
         OauthGoogleRequest $request,
         OauthGoogleAction $action
     ): AuthResource {
-        /** @var array{identity_token: string, email?: string, name?: string} $validated */
+        /** @var array{identity_token: string} $validated */
         $validated = $request->validated();
         $result = $action->execute($validated);
 
         return new AuthResource($result);
+    }
+
+    /**
+     * Get the authenticated user
+     */
+    public function me(Request $request): UserResource
+    {
+        return new UserResource($this->user($request));
+    }
+
+    /**
+     * Delete the account of the authenticated user, for good
+     */
+    public function deleteAccount(Request $request, DeleteAccountAction $action): JsonResponse
+    {
+        /** @var array{password?: string|null} $validated */
+        $validated = $request->validate(['password' => ['nullable', 'string']]);
+        $action->execute($this->user($request), $validated);
+
+        return response()->json(['message' => 'Account deleted.']);
+    }
+
+    private function user(Request $request): User
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return $user;
     }
 }

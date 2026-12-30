@@ -2,9 +2,9 @@
 
 namespace App\Actions\Analytics;
 
+use App\Models\AnalyticsEvent;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
 class GetUserEventsAction
 {
@@ -15,8 +15,7 @@ class GetUserEventsAction
      */
     public function execute(User $user, array $filters = []): LengthAwarePaginator
     {
-        $query = DB::table('analytics_events')
-            ->where('user_id', $user->id)
+        $query = AnalyticsEvent::where('user_id', $user->id)
             ->orderBy('created_at', 'desc');
 
         // Filter by event type
