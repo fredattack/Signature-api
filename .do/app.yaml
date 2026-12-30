@@ -4,6 +4,11 @@
 name: signature-api
 region: ams
 
+# The CNAME is set by hand at OVH, in the hddev.be zone.
+domains:
+  - domain: api.signature.hddev.be
+    type: PRIMARY
+
 envs:
   - key: APP_NAME
     value: Selfie signé
