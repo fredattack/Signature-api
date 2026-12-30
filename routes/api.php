@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\FeedbackController;
 use App\Http\Controllers\Api\V1\SignatureController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
+use App\Http\Controllers\Api\V1\WaitlistController;
 use App\Http\Controllers\Api\V1\WallpaperController;
 use App\Http\Controllers\Api\V1\WallpaperTemplateController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/refresh', [AuthController::class, 'refresh']);
         Route::post('/logout', [AuthController::class, 'logout']);
     });
+
+    // Waitlist, called by the landing page
+    Route::post('/waitlist', [WaitlistController::class, 'store'])->middleware('throttle:10,1');
 
     // Protected Routes (require JWT authentication)
     Route::middleware(['auth.jwt', 'throttle:api'])->group(function () {
