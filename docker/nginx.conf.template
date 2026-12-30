@@ -1,0 +1,63 @@
+worker_processes 2;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+daemon off;
+
+events {
+    worker_connections 512;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    access_log /dev/stdout;
+
+    client_body_temp_path /tmp/nginx-client-body;
+    proxy_temp_path /tmp/nginx-proxy;
+    fastcgi_temp_path /tmp/nginx-fastcgi;
+    uwsgi_temp_path /tmp/nginx-uwsgi;
+    scgi_temp_path /tmp/nginx-scgi;
+
+    sendfile on;
+    server_tokens off;
+    client_max_body_size 45m;
+
+    # The platform's proxy gives the caller's address in this header. Without
+    # it, every phone would share the same limit of login attempts.
+    set_real_ip_from 10.0.0.0/8;
+    set_real_ip_from 100.64.0.0/10;
+    set_real_ip_from 172.16.0.0/12;
+    set_real_ip_from 192.168.0.0/16;
+    set_real_ip_from 127.0.0.1;
+    real_ip_header do-connecting-ip;
+
+    map $http_x_forwarded_proto $forwarded_https {
+        default "";
+        https on;
+    }
+
+    server {
+        listen ${PORT};
+        server_name _;
+        root /var/www/html/public;
+        index index.php;
+        charset utf-8;
+
+        location / {
+            try_files $uri $uri/ /index.php?$query_string;
+        }
+
+        location ~ \.php$ {
+            fastcgi_pass 127.0.0.1:9000;
+            include /etc/nginx/fastcgi_params;
+            fastcgi_param HTTPS $forwarded_https if_not_empty;
+            fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+            fastcgi_read_timeout 90s;
+        }
+
+        location ~ /\.(?!well-known) {
+            deny all;
+        }
+    }
+}
