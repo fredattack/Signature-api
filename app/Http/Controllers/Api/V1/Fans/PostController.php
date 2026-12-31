@@ -44,8 +44,8 @@ class PostController extends FanController
         $path = $this->visiblePost($request, $id)->image_path;
         abort_unless(Storage::exists($path), 404);
 
-        // A post can be withdrawn: no copy may outlive it on the way
-        return Storage::response($path, headers: ['Cache-Control' => 'private, no-store']);
+        // A post can be withdrawn: the phone keeps its copy for five minutes only
+        return Storage::response($path, headers: ['Cache-Control' => 'private, max-age=300']);
     }
 
     public function store(PublishPostRequest $request, PublishPostAction $publish): JsonResponse

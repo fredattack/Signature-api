@@ -106,6 +106,8 @@ class GroupController extends FanController
         return PostResource::collection(
             FanPost::query()->visibleTo($fan)->forDisplay($fan)
                 ->whereHas('groups', fn (Builder $groups) => $groups->whereKey($group->id))
+                // To choose a selfie for a challenge
+                ->when($request->boolean('mine'), fn (Builder $posts) => $posts->where('fan_posts.profile_id', $fan->id))
                 ->orderByDesc('published_at')->orderByDesc('id')
                 ->cursorPaginate($this->pageSize())
         );
