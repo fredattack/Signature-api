@@ -25,9 +25,16 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
 
         // Slow down whoever tries passwords or codes, from one place or on one account
-        RateLimiter::for('auth', fn (Request $request) => [
-            Limit::perMinute(10)->by('ip:'.$request->ip()),
-            Limit::perMinute(5)->by('email:'.mb_strtolower($request->string('email')->toString()).$request->user()?->id),
-        ]);
+        RateLimiter::for('auth', function (Request $request): array {
+            $limits = [Limit::perMinute(10)->by('ip:'.$request->ip())];
+            $target = $request->user()->id ?? mb_strtolower($request->string('email')->toString());
+
+            // Google and TikTok send no address: they must not share one limit
+            if ($target) {
+                $limits[] = Limit::perMinute(5)->by('account:'.$target);
+            }
+
+            return $limits;
+        });
     }
 }
