@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $reporter_id
  * @property string|null $profile_id
  * @property string|null $post_id
+ * @property string|null $group_id
  * @property ReportReason $reason
  * @property string|null $details
  * @property string|null $decision
@@ -21,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property FanProfile|null $reporter
  * @property FanProfile|null $profile
  * @property FanPost|null $post
+ * @property FanGroup|null $group
  */
 class FanReport extends Model
 {
@@ -29,7 +31,7 @@ class FanReport extends Model
     /**
      * @var array<int, string>
      */
-    protected $fillable = ['reporter_id', 'profile_id', 'post_id', 'reason', 'details', 'decision', 'closed_at'];
+    protected $fillable = ['reporter_id', 'profile_id', 'post_id', 'group_id', 'reason', 'details', 'decision', 'closed_at'];
 
     /**
      * @return array<string, string>
@@ -64,5 +66,13 @@ class FanReport extends Model
     public function post(): BelongsTo
     {
         return $this->belongsTo(FanPost::class, 'post_id');
+    }
+
+    /**
+     * @return BelongsTo<FanGroup, $this>
+     */
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(FanGroup::class, 'group_id');
     }
 }

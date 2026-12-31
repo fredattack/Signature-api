@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Enums\PostStatus;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -28,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $published_at
  * @property Carbon|null $created_at
  * @property FanProfile $profile
+ * @property Collection<int, FanGroup> $groups
  * @property int|null $claps_count
  * @property bool|null $is_clapped
  * @property bool|null $is_wished
@@ -91,7 +94,7 @@ class FanPost extends Model
      */
     public function scopeForDisplay(Builder $query, FanProfile $viewer): void
     {
-        $query->with('profile')
+        $query->with(['profile', 'groups' => fn ($groups) => $groups->whereNull('hidden_at')])
             ->withCount('claps')
             ->withExists([
                 'claps as is_clapped' => fn (Builder $claps) => $claps->where('profile_id', $viewer->id),
@@ -108,6 +111,14 @@ class FanPost extends Model
     public function profile(): BelongsTo
     {
         return $this->belongsTo(FanProfile::class, 'profile_id');
+    }
+
+    /**
+     * @return BelongsToMany<FanGroup, $this>
+     */
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(FanGroup::class, 'fan_group_post', 'post_id', 'group_id');
     }
 
     /**

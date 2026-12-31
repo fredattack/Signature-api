@@ -5,16 +5,22 @@ namespace App\Actions\Fan;
 use App\Enums\NoticeKind;
 use App\Enums\PostStatus;
 use App\Enums\ReportReason;
+use App\Models\FanChallengeEntry;
+use App\Models\FanGroup;
 use App\Models\FanPost;
 use App\Models\FanProfile;
 use App\Models\FanReport;
+use App\Services\Fans\ChallengeBoard;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /** What a person decides about a post or a fan. */
 class ModerateAction
 {
-    public function __construct(private readonly TellFanAction $tell) {}
+    public function __construct(
+        private readonly TellFanAction $tell,
+        private readonly ChallengeBoard $board,
+    ) {}
 
     /** The post may stay: seen for the first time, or after a report. */
     public function keep(FanPost $post): void
@@ -31,6 +37,7 @@ class ModerateAction
                 );
             }
             $this->close(FanReport::where('post_id', $post->id), 'kept');
+            $this->board->refreshFor($post);
         });
     }
 
@@ -40,6 +47,7 @@ class ModerateAction
             $post->update(['status' => PostStatus::Hidden]);
             $this->tell->execute($post->profile, NoticeKind::Removed, $reason, $post);
             $this->close(FanReport::where('post_id', $post->id), 'removed');
+            $this->board->refreshFor($post);
         });
     }
 
@@ -58,6 +66,35 @@ class ModerateAction
             $fan->update(['suspended_at' => null]);
             $this->tell->execute($fan, NoticeKind::Reinstated);
             $this->close(FanReport::where('profile_id', $fan->id)->whereNull('post_id'), 'kept');
+        });
+    }
+
+    /** A hashtag nobody should find any more; the selfies stay. */
+    public function closeGroup(FanGroup $group, ReportReason $reason): void
+    {
+        DB::transaction(function () use ($group, $reason): void {
+            $group->update(['hidden_at' => now()]);
+            if ($group->creator) {
+                $this->tell->execute($group->creator, NoticeKind::GroupClosed, $reason, about: $group->name);
+            }
+            $this->close(FanReport::where('group_id', $group->id), 'removed');
+        });
+    }
+
+    /** The three selfies of the line are what the cells ask for. */
+    public function confirmWin(FanChallengeEntry $entry): void
+    {
+        DB::transaction(function () use ($entry): void {
+            $entry->update(['won_at' => now(), 'refused_at' => null]);
+            $this->tell->execute($entry->profile, NoticeKind::ChallengeWon, about: $entry->challenge->group->name);
+        });
+    }
+
+    public function refuseWin(FanChallengeEntry $entry): void
+    {
+        DB::transaction(function () use ($entry): void {
+            $entry->update(['refused_at' => now()]);
+            $this->tell->execute($entry->profile, NoticeKind::ChallengeRefused, about: $entry->challenge->group->name);
         });
     }
 

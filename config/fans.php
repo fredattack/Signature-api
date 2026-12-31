@@ -35,18 +35,36 @@ return [
     'page_size' => 20,
 
     /*
+    | A selfie can join its event from the day before to a few days after.
+    */
+    'event_grace_days' => 7,
+    'signing_now_hours' => 3,
+    'groups_per_post' => 3,
+
+    /*
+    | The bingo of an event: nine cells, three in a row to win. The app has the
+    | words of these keys in each language.
+    */
+    'bingo' => ['singer', 'cyclist', 'actor', 'local', 'any', 'duo', 'comedian', 'footballer', 'creator'],
+
+    /*
+    | A prize and its rules must exist in all of these before a contest opens.
+    */
+    'locales' => ['fr', 'en', 'nl', 'it', 'de', 'es'],
+
+    /*
     | Words refused in the pseudos, the phrases and the names of the groups.
     | Compared word by word, without accents nor capitals.
     */
     'refused_words' => [
         // fr
-        'connard', 'connasse', 'conne', 'encule', 'enculee', 'pute', 'putes', 'salope', 'salopes', 'pd', 'pede', 'tapette', 'gouine', 'negre', 'negro', 'bougnoule', 'youpin', 'batard', 'nique', 'niquer', 'bite', 'chatte', 'violer',
+        'connard', 'connasse', 'conne', 'encule', 'enculee', 'pute', 'putes', 'salope', 'salopes', 'pd', 'pede', 'tapette', 'gouine', 'negre', 'bougnoule', 'youpin', 'batard', 'nique', 'niquer', 'violer',
         // en
-        'fuck', 'fucking', 'fucker', 'bitch', 'cunt', 'whore', 'slut', 'nigger', 'nigga', 'faggot', 'kike', 'rape', 'rapist', 'porn', 'dick', 'pussy', 'asshole',
+        'fuck', 'fucking', 'fucker', 'bitch', 'cunt', 'whore', 'slut', 'nigger', 'nigga', 'faggot', 'kike', 'rape', 'rapist', 'porn', 'pussy', 'asshole',
         // nl
         'hoer', 'kut', 'kutwijf', 'flikker', 'neger', 'mongool', 'kanker', 'klootzak',
         // it
-        'puttana', 'troia', 'stronzo', 'stronza', 'frocio', 'negraccio', 'cazzo', 'vaffanculo',
+        'puttana', 'stronzo', 'stronza', 'frocio', 'negraccio', 'cazzo', 'vaffanculo',
         // de
         'hure', 'fotze', 'schlampe', 'arschloch', 'schwuchtel', 'wichser', 'ficken',
         // es

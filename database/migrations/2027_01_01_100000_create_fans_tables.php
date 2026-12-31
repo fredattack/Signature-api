@@ -93,12 +93,80 @@ return new class extends Migration
             $table->unique(['profile_id', 'star_key']);
         });
 
+        // An event made by the team, a star, a city, or a hashtag made by a fan
+        Schema::create('fan_groups', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('kind', 10);
+            $table->string('name', 100);
+            $table->string('key', 100);
+            $table->string('city', 80)->nullable();
+            $table->date('starts_on')->nullable();
+            $table->date('ends_on')->nullable();
+            $table->foreignUuid('creator_id')->nullable()->constrained('fan_profiles')->nullOnDelete();
+            $table->timestamp('hidden_at')->nullable();
+            $table->timestamps();
+
+            $table->unique(['kind', 'key']);
+        });
+
+        Schema::create('fan_group_post', function (Blueprint $table) {
+            $table->foreignUuid('group_id')->constrained('fan_groups')->cascadeOnDelete();
+            $table->foreignUuid('post_id')->constrained('fan_posts')->cascadeOnDelete();
+
+            $table->primary(['group_id', 'post_id']);
+            $table->index('post_id');
+        });
+
+        Schema::create('fan_group_member', function (Blueprint $table) {
+            $table->foreignUuid('group_id')->constrained('fan_groups')->cascadeOnDelete();
+            $table->foreignUuid('profile_id')->constrained('fan_profiles')->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->primary(['group_id', 'profile_id']);
+            $table->index('profile_id');
+        });
+
+        // The bingo of an event. Prize and rules: one text for each language.
+        Schema::create('fan_challenges', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('group_id')->unique()->constrained('fan_groups')->cascadeOnDelete();
+            $table->json('cells');
+            $table->json('prize')->nullable();
+            $table->json('rules')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('fan_challenge_entries', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('challenge_id')->constrained('fan_challenges')->cascadeOnDelete();
+            $table->foreignUuid('profile_id')->constrained('fan_profiles')->cascadeOnDelete();
+            $table->timestamp('rules_accepted_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
+            $table->timestamp('won_at')->nullable();
+            $table->timestamp('refused_at')->nullable();
+            $table->timestamps();
+
+            $table->unique(['challenge_id', 'profile_id']);
+        });
+
+        Schema::create('fan_challenge_cells', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('entry_id')->constrained('fan_challenge_entries')->cascadeOnDelete();
+            $table->foreignUuid('post_id')->constrained('fan_posts')->cascadeOnDelete();
+            $table->unsignedTinyInteger('position');
+            $table->timestamps();
+
+            $table->unique(['entry_id', 'position']);
+            $table->unique(['entry_id', 'post_id']);
+        });
+
         // Kept when the account that reported, or was reported, is deleted
         Schema::create('fan_reports', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('reporter_id')->nullable()->constrained('fan_profiles')->nullOnDelete();
             $table->foreignUuid('profile_id')->nullable()->constrained('fan_profiles')->nullOnDelete();
             $table->foreignUuid('post_id')->nullable()->constrained('fan_posts')->nullOnDelete();
+            $table->foreignUuid('group_id')->nullable()->constrained('fan_groups')->nullOnDelete();
             $table->string('reason', 20);
             $table->string('details', 500)->nullable();
             $table->string('decision', 20)->nullable();
@@ -113,7 +181,8 @@ return new class extends Migration
             $table->foreignUuid('post_id')->nullable()->constrained('fan_posts')->nullOnDelete();
             $table->string('kind', 20);
             $table->string('reason', 20)->nullable();
-            $table->string('star_name', 100)->nullable();
+            // The star, the event or the hashtag it is about
+            $table->string('subject', 120)->nullable();
             $table->timestamp('read_at')->nullable();
             $table->timestamp('contested_at')->nullable();
             $table->timestamps();
@@ -127,7 +196,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        foreach (['notices', 'reports', 'wishes', 'claps', 'blocks', 'links', 'posts', 'profiles'] as $table) {
+        foreach (['notices', 'reports', 'challenge_cells', 'challenge_entries', 'challenges', 'group_member', 'group_post', 'groups', 'wishes', 'claps', 'blocks', 'links', 'posts', 'profiles'] as $table) {
             Schema::dropIfExists('fan_'.$table);
         }
     }

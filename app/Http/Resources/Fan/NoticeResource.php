@@ -21,7 +21,7 @@ class NoticeResource extends JsonResource
             'post_id' => $notice->post_id,
             'kind' => $notice->kind->value,
             'reason' => $notice->reason?->value,
-            'star_name' => $notice->star_name,
+            'subject' => $notice->subject,
             'is_read' => $notice->read_at !== null,
             'can_be_contested' => $notice->canBeContested(),
             'is_contested' => $notice->contested_at !== null,

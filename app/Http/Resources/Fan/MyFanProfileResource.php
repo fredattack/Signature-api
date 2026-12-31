@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Fan;
 
+use App\Models\FanLink;
 use App\Models\FanProfile;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -30,6 +31,8 @@ class MyFanProfileResource extends JsonResource
             'has_accepted_rules' => $fan->hasAcceptedRules(),
             'rules_version' => config('fans.rules_version'),
             'is_suspended' => $fan->suspended_at !== null,
+            'pending_requests' => FanLink::where('owner_id', $fan->id)->whereNull('accepted_at')
+                ->whereIn('requester_id', FanProfile::query()->meetableBy($fan)->select('id'))->count(),
             'unread_notices' => $fan->notices()->whereNull('read_at')->count(),
         ];
     }

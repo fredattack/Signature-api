@@ -50,7 +50,7 @@ class PostController extends FanController
 
     public function store(PublishPostRequest $request, PublishPostAction $publish): JsonResponse
     {
-        /** @var array{signature_id: string, star_name: string, city?: string|null, phrase?: string|null} $data */
+        /** @var array{signature_id: string, star_name: string, city?: string|null, phrase?: string|null, group_ids?: array<int, string>|null} $data */
         $data = $request->validated();
         $post = $publish->execute($this->fan($request), $data);
 

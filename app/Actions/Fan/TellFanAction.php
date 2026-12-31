@@ -11,14 +11,14 @@ use App\Models\FanProfile;
 class TellFanAction
 {
     /** Every decision is told to the fan it concerns, with its reason. */
-    public function execute(FanProfile $fan, NoticeKind $kind, ?ReportReason $reason = null, ?FanPost $post = null): FanNotice
+    public function execute(FanProfile $fan, NoticeKind $kind, ?ReportReason $reason = null, ?FanPost $post = null, ?string $about = null): FanNotice
     {
         return FanNotice::create([
             'profile_id' => $fan->id,
             'post_id' => $post?->id,
             'kind' => $kind,
             'reason' => $reason,
-            'star_name' => $post?->star_name,
+            'subject' => $about ?? $post?->star_name,
         ]);
     }
 }

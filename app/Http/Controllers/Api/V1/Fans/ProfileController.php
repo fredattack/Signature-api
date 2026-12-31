@@ -35,6 +35,15 @@ class ProfileController extends FanController
         return new MyFanProfileResource($fan);
     }
 
+    /** A new invite code: the one already given stops working. */
+    public function renewInviteCode(Request $request, CreateFanProfileAction $create): MyFanProfileResource
+    {
+        $fan = $this->fan($request);
+        $fan->update(['invite_code' => $create->inviteCode()]);
+
+        return new MyFanProfileResource($fan);
+    }
+
     /** The fan read the rules: asked once, before the first publication. */
     public function acceptRules(Request $request): MyFanProfileResource
     {

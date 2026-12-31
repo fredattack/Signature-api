@@ -27,6 +27,11 @@
         'sexual' => 'Contenu sexuel', 'danger' => 'Danger ou lieu privé', 'impersonation' => 'Usurpation d’identité',
         'other' => 'Autre raison', 'appeal' => 'Contestation d’une décision',
     ];
+    $cells = [
+        'singer' => 'Un chanteur ou une chanteuse', 'cyclist' => 'Un ou une cycliste', 'actor' => 'Un acteur ou une actrice',
+        'local' => 'Une star du coin', 'any' => 'La star de ton choix', 'duo' => 'Deux stars sur la photo',
+        'comedian' => 'Un ou une humoriste', 'footballer' => 'Un footballeur ou une footballeuse', 'creator' => 'Un vidéaste ou une vidéaste',
+    ];
 @endphp
 <body>
     <h1>Modération</h1>
@@ -42,14 +47,25 @@
                 @if ($report->post)
                     @include('moderation.post', ['post' => $report->post])
                 @endif
+                @if ($report->group)
+                    <p>Groupe : <strong>{{ $report->group->name }}</strong></p>
+                    <form method="post" action="{{ $decide }}">
+                        <input type="hidden" name="id" value="{{ $report->group->id }}">
+                        @include('moderation.reasons')
+                        <button class="no" name="decision" value="close_group">Fermer</button>
+                    </form>
+                @endif
                 @if ($report->profile)
                     <p>Fan concerné : <strong>{{ $report->profile->username }}</strong></p>
                     @include('moderation.' . ($report->profile->suspended_at ? 'reinstate' : 'suspend'), ['fan' => $report->profile])
                 @endif
-                <form method="post" action="{{ $decide }}">
-                    <input type="hidden" name="id" value="{{ $report->id }}">
-                    <button name="decision" value="dismiss">Classer sans suite</button>
-                </form>
+                {{-- A reported picture is kept or removed: it cannot stay in between --}}
+                @if (! $report->post || $report->reason->value === 'appeal')
+                    <form method="post" action="{{ $decide }}">
+                        <input type="hidden" name="id" value="{{ $report->id }}">
+                        <button name="decision" value="dismiss">Classer sans suite</button>
+                    </form>
+                @endif
             </div>
         @empty
             <p>Aucun signalement.</p>
@@ -62,6 +78,27 @@
             <div class="card">@include('moderation.post', ['post' => $post])</div>
         @empty
             <p>Rien à vérifier.</p>
+        @endforelse
+    </div>
+
+    <h2>Défis avec cadeau à vérifier ({{ $wins->count() }})</h2>
+    <div class="cards">
+        @forelse ($wins as $entry)
+            <div class="card">
+                <p><strong>{{ $entry->profile->username }}</strong>, {{ $entry->challenge->group->name }}</p>
+                @if ($entry->refused_at)<p>Déjà refusé le {{ $entry->refused_at->timezone('Europe/Brussels')->format('d/m/Y') }}.</p>@endif
+                @foreach ($entry->cells as $cell)
+                    <p>{{ $cells[$entry->challenge->cells[$cell->position]] ?? $entry->challenge->cells[$cell->position] }} : <strong>{{ $cell->post->star_name }}</strong></p>
+                    <img src="{{ $image($cell->post) }}" alt="" loading="lazy">
+                @endforeach
+                <form method="post" action="{{ $decide }}">
+                    <input type="hidden" name="id" value="{{ $entry->id }}">
+                    <button class="yes" name="decision" value="confirm_win">Gagné</button>
+                    <button class="no" name="decision" value="refuse_win">Refuser</button>
+                </form>
+            </div>
+        @empty
+            <p>Aucun.</p>
         @endforelse
     </div>
 

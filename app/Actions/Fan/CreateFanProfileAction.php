@@ -5,7 +5,6 @@ namespace App\Actions\Fan;
 use App\Enums\Audience;
 use App\Models\FanProfile;
 use App\Models\User;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CreateFanProfileAction
@@ -36,7 +35,7 @@ class CreateFanProfileAction
     }
 
     /** Easy to read aloud: no letter that looks like a digit. */
-    private function inviteCode(): string
+    public function inviteCode(): string
     {
         do {
             $code = implode('', array_map(
@@ -45,6 +44,6 @@ class CreateFanProfileAction
             ));
         } while (FanProfile::where('invite_code', $code)->exists());
 
-        return Str::upper($code);
+        return $code;
     }
 }

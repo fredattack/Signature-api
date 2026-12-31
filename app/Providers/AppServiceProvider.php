@@ -26,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
 
         // A feed shows twenty pictures at once
         RateLimiter::for('fan-images', fn (Request $request) => Limit::perMinute(600)->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('fan-search', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('fan-writes', fn (Request $request) => Limit::perHour(60)->by($request->user()?->id ?: $request->ip()));
 
         // Slow down whoever tries passwords or codes, from one place or on one account

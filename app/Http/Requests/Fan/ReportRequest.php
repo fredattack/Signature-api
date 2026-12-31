@@ -14,8 +14,9 @@ class ReportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'post_id' => ['nullable', 'uuid', 'required_without:profile_id'],
-            'profile_id' => ['nullable', 'uuid', 'required_without:post_id'],
+            'post_id' => ['nullable', 'uuid', 'required_without_all:profile_id,group_id'],
+            'profile_id' => ['nullable', 'uuid', 'required_without_all:post_id,group_id'],
+            'group_id' => ['nullable', 'uuid', 'required_without_all:post_id,profile_id'],
             'reason' => ['required', Rule::in(ReportReason::choices())],
             'details' => ['nullable', 'string', 'max:500'],
         ];

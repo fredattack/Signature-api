@@ -16,6 +16,7 @@ class PublishPostAction
     public function __construct(
         private readonly GetSignatureAction $find,
         private readonly PostImageService $images,
+        private readonly JoinGroupsAction $join,
     ) {}
 
     /**
@@ -24,7 +25,7 @@ class PublishPostAction
      * Publishing the same one again gives back the first post, so that a phone
      * can retry after a lost connection.
      *
-     * @param  array{signature_id: string, star_name: string, city?: string|null, phrase?: string|null}  $data
+     * @param  array{signature_id: string, star_name: string, city?: string|null, phrase?: string|null, group_ids?: array<int, string>|null}  $data
      *
      * @throws ValidationException
      */
@@ -40,11 +41,13 @@ class PublishPostAction
     }
 
     /**
-     * @param  array{star_name: string, city?: string|null, phrase?: string|null}  $data
+     * @param  array{star_name: string, city?: string|null, phrase?: string|null, group_ids?: array<int, string>|null}  $data
      */
     private function create(FanProfile $fan, Signature $signature, array $data): FanPost
     {
-        return FanPost::create([
+        $groups = $this->join->allowed($data['group_ids'] ?? []);
+
+        $post = FanPost::create([
             ...$this->images->copy($signature),
             'profile_id' => $fan->id,
             'signature_id' => $signature->id,
@@ -55,5 +58,8 @@ class PublishPostAction
             'status' => config()->boolean('fans.review_pictures') ? PostStatus::Pending : PostStatus::Visible,
             'published_at' => now(),
         ]);
+        $this->join->execute($post, $groups);
+
+        return $post;
     }
 }

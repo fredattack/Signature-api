@@ -20,7 +20,7 @@ class ProfileResource extends JsonResource
         return [
             'id' => $fan->id,
             'username' => $fan->username,
-            'city' => $fan->city,
+            'city' => $fan->isMinor() ? null : $fan->city,
         ];
     }
 }

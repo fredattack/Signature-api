@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $post_id
  * @property NoticeKind $kind
  * @property ReportReason|null $reason
- * @property string|null $star_name
+ * @property string|null $subject
  * @property Carbon|null $read_at
  * @property Carbon|null $contested_at
  * @property Carbon|null $created_at
@@ -26,7 +26,7 @@ class FanNotice extends Model
     /**
      * @var array<int, string>
      */
-    protected $fillable = ['profile_id', 'post_id', 'kind', 'reason', 'star_name', 'read_at', 'contested_at'];
+    protected $fillable = ['profile_id', 'post_id', 'kind', 'reason', 'subject', 'read_at', 'contested_at'];
 
     /**
      * @return array<string, string>

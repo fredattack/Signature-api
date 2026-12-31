@@ -9,6 +9,7 @@ use App\Http\Requests\Fan\ReportRequest;
 use App\Http\Resources\Fan\NoticeResource;
 use App\Http\Resources\Fan\ProfileResource;
 use App\Models\FanBlock;
+use App\Models\FanGroup;
 use App\Models\FanProfile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,12 +20,17 @@ class SafetyController extends FanController
 {
     public function report(ReportRequest $request, ReportAction $report): JsonResponse
     {
-        /** @var array{post_id?: string|null, profile_id?: string|null, reason: string, details?: string|null} $data */
+        /** @var array{post_id?: string|null, profile_id?: string|null, group_id?: string|null, reason: string, details?: string|null} $data */
         $data = $request->validated();
         $post = isset($data['post_id']) ? $this->visiblePost($request, $data['post_id']) : null;
-        $profile = $post ? $post->profile : $this->meetable($request, $data['profile_id'] ?? '');
+        $group = isset($data['group_id']) ? FanGroup::query()->open()->findOrFail($data['group_id']) : null;
+        $profile = match (true) {
+            $post !== null => $post->profile,
+            $group !== null => $group->creator,
+            default => $this->meetable($request, $data['profile_id'] ?? ''),
+        };
 
-        $report->execute($this->fan($request), $profile, $post, $data['reason'], $data['details'] ?? null);
+        $report->execute($this->fan($request), $profile, $post, $group, $data['reason'], $data['details'] ?? null);
 
         return response()->json(['data' => ['is_hidden' => $post?->refresh()->status->value === 'hidden']], 201);
     }
