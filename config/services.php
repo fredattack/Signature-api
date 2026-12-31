@@ -52,4 +52,13 @@ return [
         'keys_url' => 'https://www.googleapis.com/oauth2/v3/certs',
     ],
 
+    // Closed as well until the key and the secret of the app are set
+    'tiktok' => [
+        'key' => env('TIKTOK_CLIENT_KEY'),
+        'secret' => env('TIKTOK_CLIENT_SECRET'),
+        'authorize_url' => 'https://www.tiktok.com/v2/auth/authorize/',
+        'token_url' => 'https://open.tiktokapis.com/v2/oauth/token/',
+        'app_url' => 'signidol://tiktok',
+    ],
+
 ];

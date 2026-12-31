@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\FeedbackController;
 use App\Http\Controllers\Api\V1\SignatureController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
+use App\Http\Controllers\Api\V1\TiktokController;
 use App\Http\Controllers\Api\V1\WaitlistController;
 use App\Http\Controllers\Api\V1\WallpaperController;
 use App\Http\Controllers\Api\V1\WallpaperTemplateController;
@@ -29,6 +30,9 @@ Route::prefix('v1')->group(function () {
         // OAuth Authentication
         Route::post('/oauth/apple', [AuthController::class, 'oauthApple']);
         Route::post('/oauth/google', [AuthController::class, 'oauthGoogle']);
+        Route::get('/oauth/tiktok/start', [TiktokController::class, 'start']);
+        Route::get('/oauth/tiktok/callback', [TiktokController::class, 'callback']);
+        Route::post('/oauth/tiktok', [TiktokController::class, 'login']);
     });
 
     // Session upkeep, called by the app itself
