@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\FeedbackController;
@@ -39,6 +40,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/refresh', [AuthController::class, 'refresh']);
         Route::post('/logout', [AuthController::class, 'logout']);
     });
+
+    // Switches of the ads, read by the app each time it opens
+    Route::get('/ads', AdController::class)->middleware('throttle:60,1');
 
     // Protected Routes (require JWT authentication)
     Route::middleware(['auth.jwt', 'throttle:api'])->group(function () {
