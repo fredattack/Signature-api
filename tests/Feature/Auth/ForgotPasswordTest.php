@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -65,6 +66,38 @@ class ForgotPasswordTest extends TestCase
             ->assertOk();
 
         Mail::assertSent(PasswordResetCodeMail::class, fn ($mail) => $mail->locale === 'fr');
+    }
+
+    public function test_the_code_is_written_in_every_language_of_the_app(): void
+    {
+        $subjects = [];
+
+        foreach (['fr', 'en', 'nl', 'it', 'de', 'es'] as $locale) {
+            $user = User::factory()->create();
+            Mail::fake();
+
+            $this->withHeader('Accept-Language', $locale)
+                ->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])
+                ->assertOk();
+
+            Mail::assertSent(PasswordResetCodeMail::class, fn ($mail) => $mail->locale === $locale);
+            $this->assertTrue(Lang::hasForLocale('password-reset.outro', $locale));
+            $subjects[] = __('password-reset.subject', [], $locale);
+        }
+
+        $this->assertCount(6, array_unique($subjects));
+    }
+
+    public function test_another_language_gets_english(): void
+    {
+        $user = User::factory()->create();
+        Mail::fake();
+
+        $this->withHeader('Accept-Language', 'ja')
+            ->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])
+            ->assertOk();
+
+        Mail::assertSent(PasswordResetCodeMail::class, fn ($mail) => $mail->locale === 'en');
     }
 
     public function test_user_cannot_request_password_reset_with_missing_email(): void

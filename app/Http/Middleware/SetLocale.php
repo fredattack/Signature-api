@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SetLocale
 {
-    private const LOCALES = ['en', 'fr'];
+    private const LOCALES = ['en', 'fr', 'nl', 'it', 'de', 'es'];
 
     /**
      * Answer in the language of the phone
