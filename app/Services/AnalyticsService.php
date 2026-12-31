@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class AnalyticsService
 {
     /**
-     * Track an analytics event
+     * Track an analytics event, without the IP address: nothing needs it
      *
      * @param  array<string, mixed>  $eventData
      */
@@ -25,7 +25,6 @@ class AnalyticsService
             'user_id' => $user?->id,
             'event_type' => $eventType,
             'event_data' => $eventData,
-            'ip_address' => $request?->ip(),
             'user_agent' => $request?->userAgent(),
             'created_at' => now(),
         ]);

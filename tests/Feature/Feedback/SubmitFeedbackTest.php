@@ -55,6 +55,7 @@ class SubmitFeedbackTest extends TestCase
                 ],
             ]);
 
+        $this->assertDatabaseHas('analytics_events', ['event_type' => 'feedback.submitted', 'ip_address' => null]);
         $this->assertDatabaseHas('feedback', [
             'user_id' => $user->id,
             'type' => 'bug',
