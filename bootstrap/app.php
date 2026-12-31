@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\FansOpen;
 use App\Http\Middleware\JwtAuthMiddleware;
+use App\Http\Middleware\RequireFanProfile;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,8 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(append: [SetLocale::class]);
+        // Its links are signed, and the server keeps no session
+        $middleware->validateCsrfTokens(except: ['moderation']);
         $middleware->alias([
             'auth.jwt' => JwtAuthMiddleware::class,
+            'fans.open' => FansOpen::class,
+            'fan' => RequireFanProfile::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

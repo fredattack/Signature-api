@@ -24,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
 
+        // A feed shows twenty pictures at once
+        RateLimiter::for('fan-images', fn (Request $request) => Limit::perMinute(600)->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('fan-writes', fn (Request $request) => Limit::perHour(60)->by($request->user()?->id ?: $request->ip()));
+
         // Slow down whoever tries passwords or codes, from one place or on one account
         RateLimiter::for('auth', function (Request $request): array {
             $limits = [Limit::perMinute(10)->by('ip:'.$request->ip())];

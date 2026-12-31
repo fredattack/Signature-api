@@ -3,6 +3,7 @@
 namespace App\Actions\Auth;
 
 use App\Models\User;
+use App\Services\Fans\PostImageService;
 use App\Services\SignatureFileService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -11,7 +12,8 @@ use Illuminate\Validation\ValidationException;
 class DeleteAccountAction
 {
     public function __construct(
-        private readonly SignatureFileService $files
+        private readonly SignatureFileService $files,
+        private readonly PostImageService $posts,
     ) {}
 
     /**
@@ -36,5 +38,6 @@ class DeleteAccountAction
         });
 
         $this->files->deleteAllOf($user->id);
+        $this->posts->deleteAllOf($user->id);
     }
 }
