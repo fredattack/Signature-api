@@ -68,6 +68,19 @@ envs:
     value: selfie-signe-photos
   - key: AWS_ENDPOINT
     value: https://ams3.digitaloceanspaces.com
+  # The sending domain must be verified at Resend before the deployment.
+  - key: MAIL_MAILER
+    value: resend
+  - key: RESEND_API_KEY
+    value: ${SIGNATURE_RESEND_KEY}
+    type: SECRET
+    scope: RUN_TIME
+  - key: MAIL_FROM_ADDRESS
+    value: bonjour@signidol.hddev.be
+  - key: MAIL_FROM_NAME
+    value: signIdol
+  - key: MAIL_REPLY_TO_ADDRESS
+    value: info@hddev.be
   # Public client ids of the Google sign-in: web, then iOS.
   - key: GOOGLE_CLIENT_IDS
     scope: RUN_TIME
