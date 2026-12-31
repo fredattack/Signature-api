@@ -16,6 +16,7 @@ use App\Actions\Auth\SetupMfaAction;
 use App\Actions\Auth\VerifyMfaAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\DisableMfaRequest;
+use App\Http\Requests\Auth\EmailRequest;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\LogoutRequest;
@@ -59,6 +60,18 @@ class AuthController extends Controller
         $result = $action->execute($validated);
 
         return new AuthResource($result);
+    }
+
+    /**
+     * Tell whether an address has an account, so that the app asks for the
+     * right thing: a new password, or the one that exists. Registering says it
+     * too, and the same limit slows down whoever tries many addresses.
+     */
+    public function email(EmailRequest $request): JsonResponse
+    {
+        return response()->json([
+            'data' => ['known' => User::where('email', $request->validated('email'))->exists()],
+        ]);
     }
 
     /**
