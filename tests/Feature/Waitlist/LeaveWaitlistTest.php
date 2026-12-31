@@ -4,6 +4,7 @@ namespace Tests\Feature\Waitlist;
 
 use App\Models\WaitlistEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Lang;
 use Tests\TestCase;
 
 class LeaveWaitlistTest extends TestCase
@@ -38,6 +39,17 @@ class LeaveWaitlistTest extends TestCase
 
         $this->withHeader('Accept-Language', 'en')->get($url)->assertOk()->assertSee('All done!');
         $this->withHeader('Accept-Language', 'en')->post($url)->assertOk()->assertSee('All done!');
+    }
+
+    public function test_the_page_speaks_the_language_of_the_visitor(): void
+    {
+        foreach (['fr', 'en', 'nl', 'it', 'de', 'es'] as $locale) {
+            $entry = WaitlistEntry::create(['email' => "{$locale}@example.com", 'locale' => $locale]);
+
+            $this->assertTrue(Lang::hasForLocale('waitlist.title', $locale));
+            $this->get($entry->leaveUrl())->assertOk()->assertSee(__('waitlist.title', [], $locale));
+            $this->post($entry->leaveUrl())->assertOk()->assertSee(__('waitlist.left', [], $locale));
+        }
     }
 
     public function test_the_link_of_one_address_does_not_open_another(): void
