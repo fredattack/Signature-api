@@ -68,6 +68,10 @@ envs:
     value: selfie-signe-photos
   - key: AWS_ENDPOINT
     value: https://ams3.digitaloceanspaces.com
+  # Public client ids of the Google sign-in: web, then iOS.
+  - key: GOOGLE_CLIENT_IDS
+    scope: RUN_TIME
+    value: 820559557677-qqukhq2an5argpp63s2oq0j5m75eset5.apps.googleusercontent.com,820559557677-gov7eg1bd63q7ik513198lin01non0ne.apps.googleusercontent.com
 
 services:
   - name: api
