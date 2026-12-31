@@ -4,6 +4,7 @@ namespace App\Actions\Signature;
 
 use App\Models\Signature;
 use App\Services\SignatureFileService;
+use App\Support\Drawing;
 use Illuminate\Http\UploadedFile;
 
 class CreateSignatureAction
@@ -39,7 +40,7 @@ class CreateSignatureAction
             'photo_path' => isset($data['photo']) ? $this->files->store($data['photo'], $userId) : null,
             'name' => $data['name'] ?? null,
             'description' => $data['description'] ?? null,
-            'drawing' => isset($data['drawing']) ? json_decode($data['drawing'], true) : null,
+            'drawing' => isset($data['drawing']) ? Drawing::fromPhone($data['drawing']) : null,
             'capture_date' => $data['capture_date'] ?? now(),
         ])->save();
 

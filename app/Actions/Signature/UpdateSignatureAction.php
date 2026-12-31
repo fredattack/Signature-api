@@ -4,6 +4,7 @@ namespace App\Actions\Signature;
 
 use App\Models\Signature;
 use App\Services\SignatureFileService;
+use App\Support\Drawing;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +25,7 @@ class UpdateSignatureAction
         $changes = Arr::only($data, ['name', 'description']);
 
         if (isset($data['drawing'])) {
-            $changes['drawing'] = json_decode($data['drawing'], true);
+            $changes['drawing'] = Drawing::fromPhone($data['drawing']);
         }
 
         $previousImage = null;

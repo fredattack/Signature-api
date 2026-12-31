@@ -73,4 +73,18 @@ class RefreshTokenTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['refresh_token']);
     }
+
+    public function test_expired_sessions_are_deleted_with_their_ip_address(): void
+    {
+        $user = User::factory()->create();
+        $expired = app(JwtService::class)->generateRefreshToken($user, '203.0.113.7')['session'];
+        $expired->update(['expires_at' => now()->subMinute()]);
+        $open = app(JwtService::class)->generateRefreshToken($user, '203.0.113.7')['session'];
+
+        $this->artisan('model:prune', ['--model' => [Session::class]])->assertSuccessful();
+
+        $this->assertModelMissing($expired);
+        $this->assertModelExists($open);
+        $this->artisan('schedule:list')->expectsOutputToContain('model:prune');
+    }
 }
