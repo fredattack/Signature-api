@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\FansOpen;
 use App\Http\Middleware\JwtAuthMiddleware;
+use App\Http\Middleware\RequireFanProfile;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,10 +17,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(append: [SetLocale::class]);
-        // Signed links, that mail programs may also call by themselves
-        $middleware->validateCsrfTokens(except: ['waitlist/*/leave']);
+        // Both only answer signed links: mail programs may call the first by
+        // themselves, and the server keeps no session for the second
+        $middleware->validateCsrfTokens(except: ['waitlist/*/leave', 'moderation']);
         $middleware->alias([
             'auth.jwt' => JwtAuthMiddleware::class,
+            'fans.open' => FansOpen::class,
+            'fan' => RequireFanProfile::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

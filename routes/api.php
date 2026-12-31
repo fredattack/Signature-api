@@ -4,6 +4,15 @@ use App\Http\Controllers\Api\V1\AdController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BrowserLoginController;
+use App\Http\Controllers\Api\V1\Fans\AccessController;
+use App\Http\Controllers\Api\V1\Fans\ChallengeController;
+use App\Http\Controllers\Api\V1\Fans\GroupController;
+use App\Http\Controllers\Api\V1\Fans\PeopleController;
+use App\Http\Controllers\Api\V1\Fans\PostController;
+use App\Http\Controllers\Api\V1\Fans\ProfileController;
+use App\Http\Controllers\Api\V1\Fans\SafetyController;
+use App\Http\Controllers\Api\V1\Fans\SwitchController;
+use App\Http\Controllers\Api\V1\Fans\WishController;
 use App\Http\Controllers\Api\V1\FeedbackController;
 use App\Http\Controllers\Api\V1\SignatureController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
@@ -53,6 +62,9 @@ Route::prefix('v1')->group(function () {
 
     // Switches of the ads, read by the app each time it opens
     Route::get('/ads', AdController::class)->middleware('throttle:60,1');
+
+    // Whether the app shows the Fans tab, read each time it opens
+    Route::get('/fans/switch', SwitchController::class)->middleware('throttle:60,1');
 
     // Protected Routes (require JWT authentication)
     Route::middleware(['auth.jwt', 'throttle:api'])->group(function () {
@@ -110,6 +122,66 @@ Route::prefix('v1')->group(function () {
             Route::post('/', [WallpaperController::class, 'store']); // Generate wallpaper
             Route::get('/{id}', [WallpaperController::class, 'show']);
             Route::delete('/{id}', [WallpaperController::class, 'destroy']);
+        });
+
+        // Fans tab, off by default (config/fans.php)
+        Route::prefix('fans')->middleware('fans.open')->group(function () {
+            Route::post('/profile', [ProfileController::class, 'store']);
+
+            // A suspended fan can still read why, contest it and withdraw their posts
+            Route::middleware('fan:allowed')->group(function () {
+                Route::get('/profile', [ProfileController::class, 'show']);
+                Route::get('/notices', [SafetyController::class, 'notices']);
+                Route::post('/notices/{id}/contest', [SafetyController::class, 'contest'])->whereUuid('id');
+                Route::delete('/posts/{id}', [PostController::class, 'destroy'])->whereUuid('id');
+            });
+
+            Route::middleware('fan')->group(function () {
+                Route::patch('/profile', [ProfileController::class, 'update']);
+                Route::post('/rules', [ProfileController::class, 'acceptRules']);
+                Route::post('/profile/invite-code', [ProfileController::class, 'renewInviteCode'])->middleware('throttle:fan-writes');
+
+                // Other fans and their walls
+                Route::get('/people', [PeopleController::class, 'index'])->middleware('throttle:fan-search');
+                Route::get('/people/by-code/{code}', [PeopleController::class, 'byCode'])->middleware('throttle:fan-search');
+                Route::get('/people/{id}', [PeopleController::class, 'show'])->whereUuid('id');
+                Route::get('/people/{id}/posts', [PeopleController::class, 'posts'])->whereUuid('id');
+                Route::get('/access', [AccessController::class, 'index']);
+                Route::put('/people/{id}/access', [AccessController::class, 'ask'])->whereUuid('id')->middleware('throttle:fan-writes');
+                Route::delete('/people/{id}/access', [AccessController::class, 'leave'])->whereUuid('id');
+                Route::put('/access/{id}', [AccessController::class, 'accept'])->whereUuid('id');
+                Route::delete('/access/{id}', [AccessController::class, 'refuse'])->whereUuid('id');
+
+                // Groups: events, stars, cities and hashtags
+                Route::get('/groups', [GroupController::class, 'index']);
+                Route::post('/groups', [GroupController::class, 'store'])->middleware('throttle:fan-writes');
+                Route::get('/groups/{id}', [GroupController::class, 'show'])->whereUuid('id');
+                Route::get('/groups/{id}/posts', [GroupController::class, 'posts'])->whereUuid('id');
+                Route::put('/groups/{id}/membership', [GroupController::class, 'join'])->whereUuid('id');
+                Route::delete('/groups/{id}/membership', [GroupController::class, 'leave'])->whereUuid('id');
+
+                // Challenges of the events
+                Route::get('/challenges/{id}', [ChallengeController::class, 'show'])->whereUuid('id');
+                Route::put('/challenges/{id}/entry', [ChallengeController::class, 'join'])->whereUuid('id');
+                Route::put('/challenges/{id}/cells/{position}', [ChallengeController::class, 'fill'])->whereUuid('id')->whereNumber('position');
+                Route::delete('/challenges/{id}/cells/{position}', [ChallengeController::class, 'clear'])->whereUuid('id')->whereNumber('position');
+
+                Route::get('/posts', [PostController::class, 'index']);
+                Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:fan-writes');
+                Route::get('/posts/{id}', [PostController::class, 'show'])->whereUuid('id');
+                Route::get('/posts/{id}/image', [PostController::class, 'image'])->whereUuid('id')->withoutMiddleware('throttle:api')->middleware('throttle:fan-images');
+                Route::put('/posts/{id}/clap', [PostController::class, 'clap'])->whereUuid('id');
+                Route::delete('/posts/{id}/clap', [PostController::class, 'unclap'])->whereUuid('id');
+
+                Route::get('/wishes', [WishController::class, 'index']);
+                Route::post('/posts/{id}/wish', [WishController::class, 'store'])->whereUuid('id');
+                Route::delete('/wishes/{id}', [WishController::class, 'destroy'])->whereUuid('id');
+
+                Route::post('/reports', [SafetyController::class, 'report'])->middleware('throttle:fan-writes');
+                Route::get('/blocks', [SafetyController::class, 'blocked']);
+                Route::put('/blocks/{id}', [SafetyController::class, 'block'])->whereUuid('id');
+                Route::delete('/blocks/{id}', [SafetyController::class, 'unblock'])->whereUuid('id');
+            });
         });
     });
 });
