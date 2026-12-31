@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AdController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BrowserLoginController;
 use App\Http\Controllers\Api\V1\Fans\AccessController;
 use App\Http\Controllers\Api\V1\Fans\ChallengeController;
 use App\Http\Controllers\Api\V1\Fans\GroupController;
@@ -15,7 +16,6 @@ use App\Http\Controllers\Api\V1\Fans\WishController;
 use App\Http\Controllers\Api\V1\FeedbackController;
 use App\Http\Controllers\Api\V1\SignatureController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
-use App\Http\Controllers\Api\V1\TiktokController;
 use App\Http\Controllers\Api\V1\WallpaperController;
 use App\Http\Controllers\Api\V1\WallpaperTemplateController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +31,7 @@ Route::prefix('v1')->group(function () {
     Route::prefix('auth')->middleware('throttle:auth')->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login']);
+        Route::post('/email', [AuthController::class, 'email']);
 
         // Password Reset
         Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
@@ -39,9 +40,14 @@ Route::prefix('v1')->group(function () {
         // OAuth Authentication
         Route::post('/oauth/apple', [AuthController::class, 'oauthApple']);
         Route::post('/oauth/google', [AuthController::class, 'oauthGoogle']);
-        Route::get('/oauth/tiktok/start', [TiktokController::class, 'start']);
-        Route::get('/oauth/tiktok/callback', [TiktokController::class, 'callback']);
-        Route::post('/oauth/tiktok', [TiktokController::class, 'login']);
+        Route::controller(BrowserLoginController::class)
+            ->prefix('oauth/{provider}')
+            ->whereIn('provider', array_keys(BrowserLoginController::PROVIDERS))
+            ->group(function () {
+                Route::get('/start', 'start');
+                Route::get('/callback', 'callback');
+                Route::post('/', 'login');
+            });
     });
 
     // Session upkeep, called by the app itself

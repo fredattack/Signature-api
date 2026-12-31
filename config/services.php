@@ -61,4 +61,13 @@ return [
         'app_url' => 'signidol://tiktok',
     ],
 
+    'facebook' => [
+        'key' => env('FACEBOOK_CLIENT_ID'),
+        'secret' => env('FACEBOOK_CLIENT_SECRET'),
+        'authorize_url' => 'https://www.facebook.com/v26.0/dialog/oauth',
+        'token_url' => 'https://graph.facebook.com/v26.0/oauth/access_token',
+        'person_url' => 'https://graph.facebook.com/v26.0/me',
+        'app_url' => 'signidol://facebook',
+    ],
+
 ];

@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
             $limits = [Limit::perMinute(10)->by('ip:'.$request->ip())];
             $target = $request->user()->id ?? mb_strtolower($request->string('email')->toString());
 
-            // Google and TikTok send no address: they must not share one limit
+            // Google, Facebook and TikTok send no address: they must not share one limit
             if ($target) {
                 $limits[] = Limit::perMinute(5)->by('account:'.$target);
             }
