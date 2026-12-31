@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Session extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, MassPrunable;
 
     /**
      * @var array<int, string>
@@ -32,6 +34,16 @@ class Session extends Model
             'expires_at' => 'datetime',
             'last_used_at' => 'datetime',
         ];
+    }
+
+    /**
+     * An expired session opens nothing any more: it is deleted every hour
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()->where('expires_at', '<=', now());
     }
 
     /**

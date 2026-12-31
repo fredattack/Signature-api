@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\JwtService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -14,6 +15,8 @@ use Tests\TestCase;
 class SyncSignaturesTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const PLACE = ['city' => 'Liège', 'country' => 'Belgique', 'latitude' => 50.6, 'longitude' => 5.5];
 
     protected function setUp(): void
     {
@@ -88,6 +91,43 @@ class SyncSignaturesTest extends TestCase
         $id = $this->send(User::factory()->create(), 'sig_1')->json('data.id');
 
         $this->flushHeaders()->getJson("/api/v1/signatures/{$id}/image")->assertUnauthorized();
+    }
+
+    public function test_only_the_city_and_the_country_of_the_place_are_kept(): void
+    {
+        $user = User::factory()->create();
+        $drawing = json_encode(['paths' => [[1, 2]], 'location' => self::PLACE]);
+
+        $id = $this->send($user, 'sig_1', ['drawing' => $drawing])
+            ->assertJsonPath('data.drawing.location', ['city' => 'Liège', 'country' => 'Belgique'])
+            ->json('data.id');
+
+        $this->actingWith($user)->postJson("/api/v1/signatures/{$id}", ['drawing' => $drawing])
+            ->assertOk()
+            ->assertJsonPath('data.drawing.location', ['city' => 'Liège', 'country' => 'Belgique']);
+    }
+
+    public function test_the_positions_already_saved_are_removed_only_when_asked(): void
+    {
+        $id = $this->send(User::factory()->create(), 'sig_1')->json('data.id');
+        $other = $this->send(User::factory()->create(), 'sig_2')->json('data.id');
+        $drawing = json_encode(['paths' => [[1.5, 2]], 'edit' => (object) [], 'location' => self::PLACE]);
+        DB::table('signatures')->where('id', $id)->update(['drawing' => $drawing, 'updated_at' => '2026-01-01 00:00:00']);
+        $untouched = DB::table('signatures')->where('id', $other)->first();
+
+        $this->artisan('signatures:forget-coordinates')->expectsOutputToContain('1 exact positions found');
+        $this->assertJsonStringEqualsJsonString($drawing, DB::table('signatures')->where('id', $id)->value('drawing'));
+
+        $this->artisan('signatures:forget-coordinates --force')->expectsOutputToContain('1 exact positions removed');
+        $saved = DB::table('signatures')->where('id', $id)->first();
+        $this->assertJsonStringEqualsJsonString(
+            '{"paths":[[1.5,2]],"edit":{},"location":{"city":"Liège","country":"Belgique"}}',
+            $saved->drawing
+        );
+        $this->assertStringStartsWith('2026-01-01 00:00:00', $saved->updated_at);
+        $this->assertEquals($untouched, DB::table('signatures')->where('id', $other)->first());
+
+        $this->artisan('signatures:forget-coordinates')->expectsOutputToContain('0 exact positions found');
     }
 
     private function actingWith(User $user): static
