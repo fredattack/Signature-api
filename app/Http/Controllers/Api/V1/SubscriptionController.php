@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Subscription\CancelSubscriptionRequest;
 use App\Http\Resources\SubscriptionPlanResource;
 use App\Http\Resources\SubscriptionResource;
+use App\Models\User;
 use App\Services\SubscriptionPlanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -37,7 +38,7 @@ class SubscriptionController extends Controller
      */
     public function show(GetSubscriptionAction $action): SubscriptionResource|JsonResponse
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         $subscription = $action->execute($user);
@@ -59,7 +60,7 @@ class SubscriptionController extends Controller
         CheckPremiumAccessAction $action,
         SubscriptionPlanService $planService
     ): JsonResponse {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         $accessDetails = $action->getAccessDetails($user);
@@ -80,7 +81,7 @@ class SubscriptionController extends Controller
         CancelSubscriptionRequest $request,
         CancelSubscriptionAction $action
     ): JsonResponse {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         /** @var array{reason?: string, feedback?: string} $validated */

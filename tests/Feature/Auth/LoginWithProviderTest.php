@@ -7,6 +7,7 @@ use App\Models\User;
 use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -115,7 +116,7 @@ class LoginWithProviderTest extends TestCase
     /**
      * @param  array<string, mixed>  $claims
      */
-    private function login(string $provider, array $claims = []): \Illuminate\Testing\TestResponse
+    private function login(string $provider, array $claims = []): TestResponse
     {
         $token = JWT::encode(array_filter([
             'sub' => 'person-1',

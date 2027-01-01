@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -27,11 +28,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $file_size
  * @property string|null $mime_type
  * @property string|null $thumbnail_url
- * @property \Illuminate\Support\Carbon|null $capture_date
+ * @property Carbon|null $capture_date
  * @property array<string, mixed>|null $device_info
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  */
 class Signature extends Model
 {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Feedback;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,7 +15,7 @@ class FeedbackResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var \App\Models\Feedback $feedback */
+        /** @var Feedback $feedback */
         $feedback = $this->resource;
 
         return [

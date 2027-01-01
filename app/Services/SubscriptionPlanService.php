@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\User;
+
 class SubscriptionPlanService
 {
     /**
@@ -94,7 +96,7 @@ class SubscriptionPlanService
     /**
      * Get user's effective plan type
      */
-    public function getUserPlanType(\App\Models\User $user): string
+    public function getUserPlanType(User $user): string
     {
         if ($user->is_premium && $user->premium_expires_at instanceof \DateTimeInterface && $user->premium_expires_at > now()) {
             $subscription = $user->subscription;
