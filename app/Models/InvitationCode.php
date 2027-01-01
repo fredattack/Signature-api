@@ -9,6 +9,8 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $code
  * @property Carbon|null $used_at
+ * @property Carbon|null $redeemed_at
+ * @property string|null $redeemed_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -24,6 +26,8 @@ class InvitationCode extends Model
      */
     protected $fillable = [
         'used_at',
+        'redeemed_at',
+        'redeemed_by',
     ];
 
     /**
@@ -31,7 +35,7 @@ class InvitationCode extends Model
      */
     protected function casts(): array
     {
-        return ['used_at' => 'datetime'];
+        return ['used_at' => 'datetime', 'redeemed_at' => 'datetime'];
     }
 
     /**

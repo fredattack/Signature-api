@@ -29,6 +29,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('fan-search', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('fan-writes', fn (Request $request) => Limit::perHour(60)->by($request->user()?->id ?: $request->ip()));
 
+        // Nobody finds a code by trying them all
+        RateLimiter::for('codes', fn (Request $request) => [
+            Limit::perMinute(5)->by('account:'.$request->user()?->id),
+            Limit::perMinute(20)->by('ip:'.$request->ip()),
+        ]);
+
         // Slow down whoever tries passwords or codes, from one place or on one account
         RateLimiter::for('auth', function (Request $request): array {
             $limits = [Limit::perMinute(10)->by('ip:'.$request->ip())];

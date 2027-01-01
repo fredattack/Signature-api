@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\Fans\SwitchController;
 use App\Http\Controllers\Api\V1\Fans\WishController;
 use App\Http\Controllers\Api\V1\FeedbackController;
 use App\Http\Controllers\Api\V1\InvitationCodeController;
+use App\Http\Controllers\Api\V1\RedeemCodeController;
 use App\Http\Controllers\Api\V1\SignatureController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Http\Controllers\Api\V1\WallpaperController;
@@ -89,6 +90,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/status', [SubscriptionController::class, 'status']);
             Route::get('/', [SubscriptionController::class, 'show']);
             Route::post('/cancel', [SubscriptionController::class, 'cancel']);
+            Route::post('/code', RedeemCodeController::class)->middleware('throttle:codes');
         });
 
         // Analytics & User Stats

@@ -16,11 +16,14 @@ class InvitationCodeController extends Controller
     }
 
     /**
-     * Mark a code as used, or as free again. Marking it twice keeps the first date.
+     * Mark a code as used, or as free again. Marking it twice keeps the first date,
+     * and a code redeemed in the app stays used: it would open nothing any more.
      */
     public function update(UpdateInvitationCodeRequest $request, InvitationCode $code): InvitationCodeResource
     {
-        $code->update(['used_at' => $request->boolean('used') ? $code->used_at ?? now() : null]);
+        $isUsed = $request->boolean('used') || $code->redeemed_at;
+
+        $code->update(['used_at' => $isUsed ? $code->used_at ?? now() : null]);
 
         return new InvitationCodeResource($code);
     }
