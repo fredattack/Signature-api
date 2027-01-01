@@ -139,9 +139,10 @@ Route::prefix('v1')->group(function () {
             Route::post('/profile', [ProfileController::class, 'store'])->middleware('fans.plus');
 
             // Suspended, or without signIdol+ any more: a fan still reads why, contests
-            // it and withdraws their posts
+            // it, withdraws their posts and erases their profile
             Route::middleware('fan:allowed')->group(function () {
                 Route::get('/profile', [ProfileController::class, 'show']);
+                Route::delete('/profile', [ProfileController::class, 'destroy']);
                 Route::get('/notices', [SafetyController::class, 'notices']);
                 Route::post('/notices/{id}/contest', [SafetyController::class, 'contest'])->whereUuid('id');
                 Route::delete('/posts/{id}', [PostController::class, 'destroy'])->whereUuid('id');

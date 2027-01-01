@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Api\V1\Fans;
 
 use App\Actions\Fan\CreateFanProfileAction;
+use App\Actions\Fan\DeleteFanProfileAction;
 use App\Http\Requests\Fan\CreateFanProfileRequest;
 use App\Http\Requests\Fan\UpdateFanProfileRequest;
 use App\Http\Resources\Fan\MyFanProfileResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class ProfileController extends FanController
 {
@@ -33,6 +35,20 @@ class ProfileController extends FanController
         $fan->update($request->validated());
 
         return new MyFanProfileResource($fan);
+    }
+
+    /**
+     * Leave the fans: the profile, its posts and all that goes with them. The
+     * selfies stay on the wall. Suspended, a fan withdraws their posts one by
+     * one: a new profile would undo the suspension.
+     */
+    public function destroy(Request $request, DeleteFanProfileAction $delete): Response
+    {
+        $fan = $this->fan($request);
+        abort_if($fan->suspended_at !== null, 403);
+        $delete->execute($fan);
+
+        return response()->noContent();
     }
 
     /** A new invite code: the one already given stops working. */

@@ -2,9 +2,14 @@
 
 namespace Tests\Feature\Fans;
 
+use App\Enums\NoticeKind;
+use App\Enums\ReportReason;
+use App\Models\FanNotice;
 use App\Models\FanProfile;
+use App\Models\FanReport;
 use App\Models\User;
 use App\Services\JwtService;
+use Illuminate\Support\Facades\Storage;
 
 class PlusTest extends FansTestCase
 {
@@ -64,5 +69,46 @@ class PlusTest extends FansTestCase
         $this->as($ines)->getJson('/api/v1/fans/notices')->assertOk();
         $this->as($ines)->deleteJson("/api/v1/fans/posts/{$post->id}")->assertNoContent();
         $this->assertDatabaseCount('fan_posts', 0);
+    }
+
+    public function test_a_fan_without_signidol_plus_still_erases_their_profile(): void
+    {
+        $ines = $this->fan('ines');
+        $post = $this->share($ines);
+        $this->endPlus($ines);
+
+        $this->as($ines)->deleteJson('/api/v1/fans/profile')->assertNoContent();
+
+        $this->assertDatabaseCount('fan_profiles', 0);
+        $this->assertDatabaseCount('fan_posts', 0);
+        $this->assertDatabaseCount('signatures', 1);
+        Storage::assertMissing($post->image_path);
+    }
+
+    public function test_a_suspended_fan_does_not_start_over(): void
+    {
+        $ines = $this->fan('ines', ['suspended_at' => now()]);
+
+        $this->as($ines)->deleteJson('/api/v1/fans/profile')->assertForbidden();
+        $this->assertDatabaseCount('fan_profiles', 1);
+    }
+
+    public function test_reports_and_decisions_leave_after_a_year(): void
+    {
+        $ines = $this->fan('ines');
+        $kind = NoticeKind::cases()[0];
+        $reason = ReportReason::cases()[0];
+        foreach ([now()->subMonths(13), now()->subMonths(11)] as $day) {
+            FanReport::create(['profile_id' => $ines->id, 'reason' => $reason, 'closed_at' => $day]);
+            FanNotice::create(['profile_id' => $ines->id, 'kind' => $kind])->forceFill(['created_at' => $day])->save();
+        }
+        $open = FanReport::create(['profile_id' => $ines->id, 'reason' => $reason]);
+        $open->forceFill(['created_at' => now()->subYears(2)])->save();
+
+        $this->artisan('model:prune', ['--model' => [FanReport::class, FanNotice::class]])->assertSuccessful();
+
+        $this->assertDatabaseCount('fan_reports', 2);
+        $this->assertModelExists($open);
+        $this->assertDatabaseCount('fan_notices', 1);
     }
 }
