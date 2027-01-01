@@ -3,6 +3,7 @@
 use App\Http\Middleware\FansOpen;
 use App\Http\Middleware\JwtAuthMiddleware;
 use App\Http\Middleware\RequireFanProfile;
+use App\Http\Middleware\RequirePlus;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'auth.jwt' => JwtAuthMiddleware::class,
             'fans.open' => FansOpen::class,
+            'fans.plus' => RequirePlus::class,
             'fan' => RequireFanProfile::class,
         ]);
     })

@@ -16,17 +16,12 @@ return [
     'enabled' => (bool) env('FANS_ENABLED', false),
 
     /*
-    | Every picture waits for a person before the other fans see it. Setting
-    | this to false leaves the pictures without any filter, which the App Store
-    | does not allow: plug an automatic filter in PublishPostAction first.
+    | On, every picture waits for a person before the other fans see it. Off, it
+    | shows at once, and a person looks at the reports only. The App Store asks
+    | for a filter before publication (rule 1.2): turn this on, or plug an
+    | automatic filter in PublishPostAction, before the tab opens on the iPhone.
     */
-    'review_pictures' => (bool) env('FANS_REVIEW_PICTURES', true),
-
-    /*
-    | The challenges are part of signIdol+: the others see them, but cannot
-    | play. Off, everyone plays: useful to try them before signIdol+ is sold.
-    */
-    'challenges_need_plus' => (bool) env('FANS_CHALLENGES_NEED_PLUS', true),
+    'review_pictures' => (bool) env('FANS_REVIEW_PICTURES', false),
 
     /*
     | Version of the rules to accept before the first publication. A new version

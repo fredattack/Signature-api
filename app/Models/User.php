@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -69,6 +70,16 @@ class User extends Authenticatable
             'premium_expires_at' => 'datetime',
             'mfa_enabled' => 'boolean',
         ];
+    }
+
+    /**
+     * Those with signIdol+ now: the same rule as CheckPremiumAccessAction
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeWithPlus(Builder $query): void
+    {
+        $query->where('is_premium', true)->where('premium_expires_at', '>', now());
     }
 
     /**

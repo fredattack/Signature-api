@@ -28,13 +28,18 @@ abstract class FansTestCase extends TestCase
         config(['fans.enabled' => true]);
     }
 
+    protected function plusUser(): User
+    {
+        return User::factory()->create(['is_premium' => true, 'premium_expires_at' => now()->addYear()]);
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */
     protected function fan(string $username, array $attributes = []): FanProfile
     {
         return FanProfile::create([
-            'user_id' => User::factory()->create()->id,
+            'user_id' => $this->plusUser()->id,
             'username' => $username,
             'birth_date' => '1990-05-01',
             'invite_code' => Str::upper(Str::random(8)),

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Fans;
 
-use App\Models\User;
 use App\Services\JwtService;
 use Illuminate\Testing\TestResponse;
 
@@ -13,7 +12,7 @@ class ProfileTest extends FansTestCase
      */
     private function create(array $data): TestResponse
     {
-        return $this->withToken(app(JwtService::class)->generateAccessToken(User::factory()->create()))
+        return $this->withToken(app(JwtService::class)->generateAccessToken($this->plusUser()))
             ->postJson('/api/v1/fans/profile', ['username' => 'ines.live', 'birth_date' => '1990-05-01', ...$data]);
     }
 
@@ -86,7 +85,7 @@ class ProfileTest extends FansTestCase
 
     public function test_a_profile_is_needed_to_see_the_feed(): void
     {
-        $this->withToken(app(JwtService::class)->generateAccessToken(User::factory()->create()))
+        $this->withToken(app(JwtService::class)->generateAccessToken($this->plusUser()))
             ->getJson('/api/v1/fans/posts')->assertForbidden()->assertJsonPath('code', 'profile_required');
     }
 }
