@@ -18,10 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(append: [SetLocale::class]);
+        // Both only answer signed links: mail programs may call the first by
+        // themselves, and the server keeps no session for the second
+        $middleware->validateCsrfTokens(except: ['waitlist/*/leave', 'moderation']);
         // Otherwise the limits run first, and count by address instead of by account
         $middleware->prependToPriorityList(ThrottleRequests::class, JwtAuthMiddleware::class);
-        // Its links are signed, and the server keeps no session
-        $middleware->validateCsrfTokens(except: ['moderation']);
         $middleware->alias([
             'auth.jwt' => JwtAuthMiddleware::class,
             'fans.open' => FansOpen::class,

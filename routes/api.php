@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\InvitationCodeController;
 use App\Http\Controllers\Api\V1\RedeemCodeController;
 use App\Http\Controllers\Api\V1\SignatureController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
+use App\Http\Controllers\Api\V1\WaitlistController;
 use App\Http\Controllers\Api\V1\WallpaperController;
 use App\Http\Controllers\Api\V1\WallpaperTemplateController;
 use App\Http\Middleware\InvitationPassword;
@@ -58,6 +59,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/refresh', [AuthController::class, 'refresh']);
         Route::post('/logout', [AuthController::class, 'logout']);
     });
+
+    // Waitlist, called by the landing page
+    Route::post('/waitlist', [WaitlistController::class, 'store'])->middleware('throttle:10,1,waitlist');
 
     // Switches of the ads, read by the app each time it opens
     Route::get('/ads', AdController::class)->middleware('throttle:60,1');
