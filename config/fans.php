@@ -23,6 +23,12 @@ return [
     'review_pictures' => (bool) env('FANS_REVIEW_PICTURES', true),
 
     /*
+    | The challenges are part of signIdol+: the others see them, but cannot
+    | play. Off, everyone plays: useful to try them before signIdol+ is sold.
+    */
+    'challenges_need_plus' => (bool) env('FANS_CHALLENGES_NEED_PLUS', true),
+
+    /*
     | Version of the rules to accept before the first publication. A new version
     | is asked again to everyone.
     */

@@ -14,11 +14,14 @@ use App\Http\Controllers\Api\V1\Fans\SafetyController;
 use App\Http\Controllers\Api\V1\Fans\SwitchController;
 use App\Http\Controllers\Api\V1\Fans\WishController;
 use App\Http\Controllers\Api\V1\FeedbackController;
+use App\Http\Controllers\Api\V1\InvitationCodeController;
+use App\Http\Controllers\Api\V1\RedeemCodeController;
 use App\Http\Controllers\Api\V1\SignatureController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Http\Controllers\Api\V1\WaitlistController;
 use App\Http\Controllers\Api\V1\WallpaperController;
 use App\Http\Controllers\Api\V1\WallpaperTemplateController;
+use App\Http\Middleware\InvitationPassword;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -66,6 +69,12 @@ Route::prefix('v1')->group(function () {
     // Whether the app shows the Fans tab, read each time it opens
     Route::get('/fans/switch', SwitchController::class)->middleware('throttle:60,1');
 
+    // Invitation codes, listed by a hidden page of the landing page
+    Route::prefix('invitations')->middleware(InvitationPassword::class)->group(function () {
+        Route::get('/', [InvitationCodeController::class, 'index']);
+        Route::patch('/{code}', [InvitationCodeController::class, 'update'])->whereNumber('code');
+    });
+
     // Protected Routes (require JWT authentication)
     Route::middleware(['auth.jwt', 'throttle:api'])->group(function () {
         // Account
@@ -85,6 +94,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/status', [SubscriptionController::class, 'status']);
             Route::get('/', [SubscriptionController::class, 'show']);
             Route::post('/cancel', [SubscriptionController::class, 'cancel']);
+            Route::post('/code', RedeemCodeController::class)->middleware('throttle:codes');
         });
 
         // Analytics & User Stats
