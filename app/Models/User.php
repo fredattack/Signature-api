@@ -26,6 +26,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $locale
  * @property string|null $timezone
  * @property string|null $avatar_url
+ * @property Carbon|null $fan_birth_date
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -58,6 +59,7 @@ class User extends Authenticatable
         'password_hash',
         'mfa_secret',
         'remember_token',
+        'fan_birth_date',
     ];
 
     /**
@@ -69,6 +71,7 @@ class User extends Authenticatable
             'is_premium' => 'boolean',
             'premium_expires_at' => 'datetime',
             'mfa_enabled' => 'boolean',
+            'fan_birth_date' => 'date:Y-m-d',
         ];
     }
 

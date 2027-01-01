@@ -85,6 +85,18 @@ class PlusTest extends FansTestCase
         Storage::assertMissing($post->image_path);
     }
 
+    public function test_a_minor_does_not_come_back_as_an_adult(): void
+    {
+        $lou = $this->minor('lou');
+
+        $this->as($lou)->deleteJson('/api/v1/fans/profile')->assertNoContent();
+        $this->as($lou)->postJson('/api/v1/fans/profile', ['username' => 'lou2', 'birth_date' => '1990-05-01'])->assertCreated();
+
+        $again = FanProfile::firstWhere('username', 'lou2');
+        $this->assertTrue($again?->isMinor());
+        $this->assertFalse($again->is_searchable);
+    }
+
     public function test_a_suspended_fan_does_not_start_over(): void
     {
         $ines = $this->fan('ines', ['suspended_at' => now()]);
