@@ -134,19 +134,21 @@ Route::prefix('v1')->group(function () {
             Route::delete('/{id}', [WallpaperController::class, 'destroy']);
         });
 
-        // Fans tab, off by default (config/fans.php)
+        // Fans tab, off by default (config/fans.php), and for signIdol+ only
         Route::prefix('fans')->middleware('fans.open')->group(function () {
-            Route::post('/profile', [ProfileController::class, 'store']);
+            Route::post('/profile', [ProfileController::class, 'store'])->middleware('fans.plus');
 
-            // A suspended fan can still read why, contest it and withdraw their posts
+            // Suspended, or without signIdol+ any more: a fan still reads why, contests
+            // it, withdraws their posts and erases their profile
             Route::middleware('fan:allowed')->group(function () {
                 Route::get('/profile', [ProfileController::class, 'show']);
+                Route::delete('/profile', [ProfileController::class, 'destroy']);
                 Route::get('/notices', [SafetyController::class, 'notices']);
                 Route::post('/notices/{id}/contest', [SafetyController::class, 'contest'])->whereUuid('id');
                 Route::delete('/posts/{id}', [PostController::class, 'destroy'])->whereUuid('id');
             });
 
-            Route::middleware('fan')->group(function () {
+            Route::middleware(['fans.plus', 'fan'])->group(function () {
                 Route::patch('/profile', [ProfileController::class, 'update']);
                 Route::post('/rules', [ProfileController::class, 'acceptRules']);
                 Route::post('/profile/invite-code', [ProfileController::class, 'renewInviteCode'])->middleware('throttle:fan-writes');

@@ -11,7 +11,7 @@ class CreateFanProfileAction
 {
     /**
      * The birth date is given once: changing it later would let a minor out of
-     * what protects them.
+     * what protects them. The one of an erased profile is therefore used again.
      *
      * @param  array{username: string, birth_date: string, city?: string|null}  $data
      *
@@ -24,6 +24,10 @@ class CreateFanProfileAction
         }
 
         $profile = new FanProfile([...$data, 'user_id' => $user->id, 'invite_code' => $this->inviteCode()]);
+
+        if ($user->fan_birth_date) {
+            $profile->birth_date = $user->fan_birth_date;
+        }
 
         if ($profile->isMinor()) {
             $profile->fill(['audience' => Audience::Accepted, 'is_searchable' => false]);

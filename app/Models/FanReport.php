@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\ReportReason;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -26,7 +28,17 @@ use Illuminate\Support\Carbon;
  */
 class FanReport extends Model
 {
-    use HasUuids;
+    use HasUuids, MassPrunable;
+
+    /**
+     * A report leaves a year after its decision; an open one stays.
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()->where('closed_at', '<', now()->subYear());
+    }
 
     /**
      * @var array<int, string>

@@ -9,8 +9,19 @@ use Illuminate\Support\Facades\Storage;
 
 class PostTest extends FansTestCase
 {
+    public function test_a_selfie_shows_at_once_by_default(): void
+    {
+        $ines = $this->fan('ines');
+
+        $id = $this->as($ines)->postJson('/api/v1/fans/posts', ['signature_id' => $this->signature($ines)->client_id, 'star_name' => 'Zoé Karm'])
+            ->assertCreated()->assertJsonPath('data.status', 'visible')->json('data.id');
+
+        $this->assertSame([$id], $this->feedOf($this->fan('marcel')));
+    }
+
     public function test_a_selfie_waits_for_a_check_then_shows(): void
     {
+        config(['fans.review_pictures' => true]);
         $ines = $this->fan('ines');
         $marcel = $this->fan('marcel');
         $signature = $this->signature($ines);

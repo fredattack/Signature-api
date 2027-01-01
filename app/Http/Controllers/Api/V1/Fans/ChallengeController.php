@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1\Fans;
 
-use App\Actions\Subscription\CheckPremiumAccessAction;
 use App\Http\Resources\Fan\PostResource;
 use App\Models\FanChallenge;
 use App\Models\FanChallengeEntry;
@@ -16,14 +15,14 @@ use Illuminate\Validation\ValidationException;
 
 class ChallengeController extends FanController
 {
-    public function __construct(private readonly ChallengeBoard $board, private readonly CheckPremiumAccessAction $plus) {}
+    public function __construct(private readonly ChallengeBoard $board) {}
 
     public function show(Request $request, string $id): JsonResponse
     {
         return $this->answer($request, $this->challenge($id));
     }
 
-    /** Take part, with signIdol+. A contest asks for its rules first, and for an adult. */
+    /** Take part. A contest asks for its rules first, and for an adult. */
     public function join(Request $request, string $id): JsonResponse
     {
         $challenge = $this->challenge($id);
@@ -33,11 +32,6 @@ class ChallengeController extends FanController
             if ($this->fan($request)->isMinor()) {
                 throw ValidationException::withMessages(['age' => ['This contest is for adults.']]);
             }
-        }
-        if ($this->needsPlus($request)) {
-            return response()->json(['message' => 'The challenges are for signIdol+.', 'code' => 'plus_required'], 403);
-        }
-        if ($challenge->hasPrize()) {
             $request->validate(['accepts_rules' => ['required', 'accepted']]);
         }
 
@@ -105,13 +99,6 @@ class ChallengeController extends FanController
         $this->board->refresh($entry);
     }
 
-    private function needsPlus(Request $request): bool
-    {
-        $user = $this->fan($request)->user;
-
-        return config()->boolean('fans.challenges_need_plus') && ! ($user && $this->plus->execute($user));
-    }
-
     private function mustBeOpen(FanChallenge $challenge): void
     {
         if (! $challenge->group->takesPosts()) {
@@ -137,8 +124,6 @@ class ChallengeController extends FanController
             'prize' => $challenge->prize,
             'rules' => $challenge->rules,
             'is_allowed' => ! $challenge->hasPrize() || ! $fan->isMinor(),
-            // Whoever plays already goes on, even once signIdol+ has ended
-            'needs_plus' => ! $entry && $this->needsPlus($request),
             'state' => $entry?->state(),
             'line' => $entry ? $this->board->line($entry) : null,
             'cells' => array_map(fn (string $key, int $position) => [

@@ -90,13 +90,16 @@ class FanProfile extends Model
     }
 
     /**
-     * The fans this one may meet: not suspended, and no block between them
+     * The fans this one may meet: with signIdol+, not suspended, and no block
+     * between them. Once signIdol+ ends, a fan and their posts leave the tab at
+     * once; nothing is erased, and all of it comes back with signIdol+.
      *
      * @param  Builder<FanProfile>  $query
      */
     public function scopeMeetableBy(Builder $query, self $viewer): void
     {
         $query->whereNull('fan_profiles.suspended_at')
+            ->whereIn('fan_profiles.user_id', User::query()->withPlus()->select('id'))
             ->whereNotIn('fan_profiles.id', FanBlock::where('blocker_id', $viewer->id)->select('blocked_id'))
             ->whereNotIn('fan_profiles.id', FanBlock::where('blocked_id', $viewer->id)->select('blocker_id'));
     }

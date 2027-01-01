@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\NoticeKind;
 use App\Enums\ReportReason;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -21,7 +23,17 @@ use Illuminate\Support\Carbon;
  */
 class FanNotice extends Model
 {
-    use HasUuids;
+    use HasUuids, MassPrunable;
+
+    /**
+     * A decision leaves a year after it was told.
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()->where('created_at', '<', now()->subYear());
+    }
 
     /**
      * @var array<int, string>

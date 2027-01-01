@@ -24,15 +24,6 @@ class ChallengeTest extends FansTestCase
         return FanChallenge::firstOrFail();
     }
 
-    /** The challenges are for signIdol+. */
-    protected function fan(string $username, array $attributes = []): FanProfile
-    {
-        $fan = parent::fan($username, $attributes);
-        $fan->user?->update(['is_premium' => true, 'premium_expires_at' => now()->addYear()]);
-
-        return $fan;
-    }
-
     /**
      * @param  array<int, string>  $locales
      */
@@ -128,28 +119,6 @@ class ChallengeTest extends FansTestCase
         $this->decide('confirm_win', $entry->id);
         $this->as($ines)->getJson($url)->assertJsonPath('data.state', 'won');
         $this->artisan('fans:winners')->expectsOutputToContain($ines->user->email)->assertSuccessful();
-    }
-
-    public function test_only_signidol_plus_plays(): void
-    {
-        $challenge = $this->challenge();
-        $ines = $this->fan('ines');
-        $url = "/api/v1/fans/challenges/{$challenge->id}";
-        $ines->user?->update(['premium_expires_at' => now()->subDay()]);
-
-        $this->as($ines)->getJson($url)->assertJsonPath('data.needs_plus', true)->assertJsonCount(9, 'data.cells');
-        $this->as($ines)->putJson("$url/entry")->assertForbidden()->assertJsonPath('code', 'plus_required');
-        $this->assertDatabaseCount('fan_challenge_entries', 0);
-
-        $ines->user?->update(['premium_expires_at' => now()->addDay()]);
-        $this->as($ines)->putJson("$url/entry")->assertOk()->assertJsonPath('data.needs_plus', false);
-
-        // signIdol+ ends during the event: the game goes on
-        $ines->user?->update(['is_premium' => false]);
-        $this->fill($challenge, $ines, 0, $this->in($challenge, $ines))->assertOk()->assertJsonPath('data.needs_plus', false);
-
-        config(['fans.challenges_need_plus' => false]);
-        $this->as($this->minor('noah'))->putJson("$url/entry")->assertOk();
     }
 
     public function test_a_contest_does_not_open_without_all_its_rules(): void

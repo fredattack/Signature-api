@@ -7,7 +7,7 @@ use App\Models\User;
 class CheckPremiumAccessAction
 {
     /**
-     * Check if user has active premium access
+     * Check if user has active premium access; User::scopeWithPlus says the same
      */
     public function execute(User $user): bool
     {
