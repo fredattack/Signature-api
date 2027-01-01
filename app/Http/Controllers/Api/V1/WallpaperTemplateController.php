@@ -7,6 +7,7 @@ use App\Actions\WallpaperTemplate\ListWallpaperTemplatesAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\WallpaperTemplate\ListWallpaperTemplatesRequest;
 use App\Http\Resources\WallpaperTemplateResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -43,7 +44,7 @@ class WallpaperTemplateController extends Controller
 
         // Check premium access for premium templates
         if ($template->is_premium) {
-            /** @var \App\Models\User $user */
+            /** @var User $user */
             $user = auth()->user();
 
             if (! $user->is_premium || ! $user->premium_expires_at || $user->premium_expires_at->isPast()) {

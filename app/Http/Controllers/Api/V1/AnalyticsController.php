@@ -6,6 +6,7 @@ use App\Actions\Analytics\GetUserEventsAction;
 use App\Actions\Analytics\GetUserStatsAction;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AnalyticsEventResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,7 +18,7 @@ class AnalyticsController extends Controller
      */
     public function stats(GetUserStatsAction $action): JsonResponse
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         $stats = $action->execute($user);
@@ -30,7 +31,7 @@ class AnalyticsController extends Controller
      */
     public function events(Request $request, GetUserEventsAction $action): AnonymousResourceCollection
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         $validated = $request->validate([

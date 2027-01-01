@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\AnalyticsEvent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,7 +15,7 @@ class AnalyticsEventResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var \App\Models\AnalyticsEvent $event */
+        /** @var AnalyticsEvent $event */
         $event = $this->resource;
 
         return [

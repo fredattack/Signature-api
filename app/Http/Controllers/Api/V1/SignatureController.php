@@ -13,9 +13,11 @@ use App\Http\Requests\Signature\ListSignaturesRequest;
 use App\Http\Requests\Signature\UpdateSignatureRequest;
 use App\Http\Resources\SignatureResource;
 use App\Models\Signature;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -66,7 +68,7 @@ class SignatureController extends Controller
      */
     public function store(CreateSignatureRequest $request, CreateSignatureAction $action): JsonResponse
     {
-        /** @var array{client_id?: string, name?: string|null, description?: string|null, drawing?: string|null, capture_date?: string|null, image: \Illuminate\Http\UploadedFile, photo?: \Illuminate\Http\UploadedFile|null} $validated */
+        /** @var array{client_id?: string, name?: string|null, description?: string|null, drawing?: string|null, capture_date?: string|null, image: UploadedFile, photo?: UploadedFile|null} $validated */
         $validated = $request->validated();
 
         return (new SignatureResource($action->execute($this->userId($request), $validated)))
@@ -83,7 +85,7 @@ class SignatureController extends Controller
         GetSignatureAction $find,
         UpdateSignatureAction $action
     ): SignatureResource {
-        /** @var array{name?: string|null, description?: string|null, drawing?: string|null, image?: \Illuminate\Http\UploadedFile} $validated */
+        /** @var array{name?: string|null, description?: string|null, drawing?: string|null, image?: UploadedFile} $validated */
         $validated = $request->validated();
 
         return new SignatureResource(
@@ -107,7 +109,7 @@ class SignatureController extends Controller
 
     private function userId(Request $request): string
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = $request->user();
 
         return $user->id;
