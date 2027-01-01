@@ -35,7 +35,7 @@ jobs:
 
       - name: Run the tests
         if: ${{ !cancelled() }}
-        run: php artisan test
+        run: APP_KEY="base64:$(openssl rand -base64 32)" php artisan test
 
   image:
     name: Server image
