@@ -77,7 +77,7 @@ services:
   - name: api
     git:
       repo_clone_url: https://github.com/fredattack/Signature-api.git
-      branch: api-sure
+      branch: master
     dockerfile_path: Dockerfile
     http_port: 8080
     instance_count: 1
@@ -93,7 +93,7 @@ jobs:
     kind: PRE_DEPLOY
     git:
       repo_clone_url: https://github.com/fredattack/Signature-api.git
-      branch: api-sure
+      branch: master
     dockerfile_path: Dockerfile
     instance_count: 1
     instance_size_slug: apps-s-1vcpu-0.5gb
