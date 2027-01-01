@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use App\Services\AnalyticsService;
 use Closure;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class TrackAnalytics
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -56,7 +57,7 @@ class TrackAnalytics
      */
     protected function trackRequest(Request $request, Response $response): void
     {
-        /** @var \App\Models\User|null $user */
+        /** @var User|null $user */
         $user = auth()->user();
 
         $eventType = $this->determineEventType($request);

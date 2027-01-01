@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Wallpaper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,7 +15,7 @@ class WallpaperResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var \App\Models\Wallpaper $wallpaper */
+        /** @var Wallpaper $wallpaper */
         $wallpaper = $this->resource;
 
         return [

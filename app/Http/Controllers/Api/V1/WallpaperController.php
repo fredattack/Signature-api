@@ -11,6 +11,7 @@ use App\Http\Requests\Wallpaper\DeleteWallpaperRequest;
 use App\Http\Requests\Wallpaper\GenerateWallpaperRequest;
 use App\Http\Requests\Wallpaper\ListWallpapersRequest;
 use App\Http\Resources\WallpaperResource;
+use App\Models\User;
 use App\Models\WallpaperTemplate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -24,7 +25,7 @@ class WallpaperController extends Controller
         ListWallpapersRequest $request,
         ListWallpapersAction $action
     ): AnonymousResourceCollection {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         /** @var array{signature_id?: string, template_id?: string, page?: int, per_page?: int} $validated */
@@ -41,7 +42,7 @@ class WallpaperController extends Controller
         string $id,
         GetWallpaperAction $action
     ): WallpaperResource|JsonResponse {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         $wallpaper = $action->execute($id, (string) $user->id);
@@ -69,7 +70,7 @@ class WallpaperController extends Controller
             // Check if template is premium and user has access
             $template = WallpaperTemplate::findOrFail($validated['template_id']);
             if ($template->is_premium) {
-                /** @var \App\Models\User $user */
+                /** @var User $user */
                 $user = auth()->user();
 
                 if (! $user->is_premium || ! $user->premium_expires_at || $user->premium_expires_at->isPast()) {
@@ -101,7 +102,7 @@ class WallpaperController extends Controller
         DeleteWallpaperRequest $request,
         DeleteWallpaperAction $action
     ): JsonResponse {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         $result = $action->execute($id, (string) $user->id);

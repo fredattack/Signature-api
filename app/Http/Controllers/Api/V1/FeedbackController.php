@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Feedback\ListFeedbackRequest;
 use App\Http\Requests\Feedback\SubmitFeedbackRequest;
 use App\Http\Resources\FeedbackResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -21,7 +22,7 @@ class FeedbackController extends Controller
         SubmitFeedbackRequest $request,
         SubmitFeedbackAction $action
     ): FeedbackResource {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         /** @var array{type: string, subject: string, message: string} $validated */
@@ -39,7 +40,7 @@ class FeedbackController extends Controller
         ListFeedbackRequest $request,
         ListFeedbackAction $action
     ): AnonymousResourceCollection {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         /** @var array{type?: string, status?: string, page?: int, per_page?: int} $validated */
@@ -55,7 +56,7 @@ class FeedbackController extends Controller
      */
     public function stats(GetFeedbackStatsAction $action): JsonResponse
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = auth()->user();
 
         $stats = $action->execute($user);

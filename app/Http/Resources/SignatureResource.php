@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Signature;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,7 +15,7 @@ class SignatureResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var \App\Models\Signature $signature */
+        /** @var Signature $signature */
         $signature = $this->resource;
 
         return [
